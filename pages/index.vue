@@ -77,11 +77,6 @@
     </section>
 
     <section class="mb-10">
-      <h2 class="section-heading">Clearance</h2>
-      <p class="mt-4 text-gray-700">{{ clearance }}</p>
-    </section>
-
-    <section class="mb-10">
       <h2 class="section-heading">Publications</h2>
       <div v-for="(publish, index) in pub" :key="index">
         <p class="mt-3">
@@ -148,7 +143,6 @@ export default {
     return {
       summary:
         "I have 6+ years delivering data analysis, ETL, and data visualization across federal programs. SQL, Python, R, Tableau, Power BI, Databricks, database administration. Additionally, I am self-driven with personal projects utilizing Google Cloud Platform (GCP), Azure, various Python frameworks, JavaScript and associated frameworks, and am part of a local coding meetup.",
-      clearance: "Secret and Top Secret / SCI Eligible",
       skills: [
         "SQL",
         "Python",
