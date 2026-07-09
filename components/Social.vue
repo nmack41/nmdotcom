@@ -1,6 +1,6 @@
 <template>
-  <!-- <div class="social flex space-x-4">
-    <div class="twitter">
+  <div class="social flex space-x-4">
+    <!-- <div class="twitter">
       <a
         href="https://twitter.com/NickMack41"
         target="_blank"
@@ -9,7 +9,7 @@
         <svg
           xmlns="http://www.w3.org/2000/svg"
           class="h-5 w-5"
-          fill="white"
+          fill="currentColor"
           viewBox="0 0 24 24"
         >
           <path
@@ -28,7 +28,7 @@
         <svg
           xmlns="http://www.w3.org/2000/svg"
           class="h-5 w-5"
-          fill="white"
+          fill="currentColor"
           viewBox="0 0 448 512"
         >
           <path
@@ -38,7 +38,7 @@
       </a>
     </div>
 
-    <!-- <div class="github">
+    <div class="github">
       <a
         href="https://github.com/nmack41"
         target="_blank"
@@ -47,7 +47,7 @@
         <svg
           xmlns="http://www.w3.org/2000/svg"
           class="h-5 w-5"
-          fill="white"
+          fill="currentColor"
           viewBox="0 0 24 24"
         >
           <path
@@ -55,13 +55,14 @@
           ></path>
         </svg>
       </a>
-    </div> -->
+    </div>
+
     <!-- <a href="https://www.instagram.com/nickmack41/" target="_blank">
       <div class="instagram">
         <svg
           xmlns="http://www.w3.org/2000/svg"
           class="h-5 w-5"
-          fill="white"
+          fill="currentColor"
           viewBox="0 0 24 24"
         >
           <path
@@ -69,6 +70,6 @@
           />
         </svg>
       </div>
-    </a>
-  </div> -->
+    </a> -->
+  </div>
 </template>

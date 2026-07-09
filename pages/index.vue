@@ -1,7 +1,9 @@
 <template>
-  <div class="p-10">
-    <h1 class="font-bold text-3xl mb-4">Nick Mackowski</h1>
-    <div class="flex flex-col items-start text-left md:flex-row p-2 mb-8">
+  <div class="p-6 md:p-10 max-w-5xl mx-auto">
+    <!-- Hero -->
+    <div
+      class="flex flex-col items-start text-left md:flex-row border-b border-gray-200 pb-8 mb-10"
+    >
       <div class="md:w-1/3">
         <img
           class="w-full max-w-md h-auto"
@@ -9,39 +11,80 @@
           alt="profile-pic"
         />
       </div>
-      <div class="mt-4 md:mt-0 md:w-2/3 md:px-8 p-10">
-        <div class="mb-8">
-          <h2 class="font-bold text-xl">Technical Skills</h2>
-          <div class="grid grid-cols-3 gap-2 mt-2">
+      <div class="mt-6 md:mt-0 md:w-2/3 md:pl-10">
+        <h1 class="font-bold text-4xl mb-4">Nick Mackowski</h1>
+        <p class="text-gray-700 leading-relaxed">{{ summary }}</p>
+        <div class="text-gray-700 mt-4">
+          <Social />
+        </div>
+      </div>
+    </div>
+
+    <section class="mb-10">
+      <h2 class="section-heading">Skills</h2>
+      <div class="flex flex-wrap gap-2 mt-4">
+        <span
+          v-for="(skill, index) in skills"
+          :key="index"
+          class="rounded-full bg-gray-100 px-3 py-1 text-sm text-gray-800"
+          >{{ skill }}</span
+        >
+      </div>
+    </section>
+
+    <section class="mb-10">
+      <h2 class="section-heading">Certifications</h2>
+      <ul class="list-disc list-inside mt-4 space-y-1 text-gray-700">
+        <li v-for="(cert, index) in certs" :key="index">{{ cert }}</li>
+      </ul>
+    </section>
+
+    <section class="mb-10">
+      <h2 class="section-heading">Experience</h2>
+      <div class="space-y-6 mt-4">
+        <div
+          v-for="(employer, index) in exp"
+          :key="index"
+          class="border border-gray-200 rounded-lg p-5"
+        >
+          <div
+            class="flex flex-col sm:flex-row sm:items-baseline sm:justify-between mb-3"
+          >
+            <h3 class="font-bold text-lg">{{ employer.company }}</h3>
+            <p class="text-sm text-gray-500">{{ employer.location }}</p>
+          </div>
+          <div
+            v-for="(role, roleIndex) in employer.roles"
+            :key="roleIndex"
+            class="mt-4 first:mt-0"
+          >
             <div
-              v-for="(skill, index) in skills"
-              :key="index"
-              :class="{ 'col-span-3': index === skills.length - 1 }"
+              class="flex flex-col sm:flex-row sm:items-baseline sm:justify-between"
             >
-              <p>{{ skill }}</p>
-              <div class="w-full bg-gray-200 mt-2"></div>
+              <p class="font-semibold italic">{{ role.title }}</p>
+              <p class="text-sm text-gray-500 whitespace-nowrap sm:ml-4">
+                {{ role.dates }}
+              </p>
             </div>
-          </div>
-        </div>
-        <div class="mb-8">
-          <h2 class="font-bold text-xl">Certifications</h2>
-          <div class="mt-2">
-            <p v-for="(cert, index) in certs" :key="index">{{ cert }}</p>
+            <ul class="list-disc list-inside mt-2 space-y-1 text-gray-700">
+              <li v-for="(bullet, bulletIndex) in role.bullets" :key="bulletIndex">
+                {{ bullet }}
+              </li>
+            </ul>
           </div>
         </div>
       </div>
-    </div>
-    <div class="mb-8">
-      <h2 class="font-bold text-xl">Experiences</h2>
-      <div v-for="(experience, index) in exp" :key="index">
-        <p class="font-bold mt-2">{{ experience.exptitle }}</p>
-        <p class="mt-1">{{ experience.expdesc }}</p>
-      </div>
-    </div>
-    <div class="mb-8">
-      <h2 class="font-bold text-xl">Publications</h2>
+    </section>
+
+    <section class="mb-10">
+      <h2 class="section-heading">Clearance</h2>
+      <p class="mt-4 text-gray-700">{{ clearance }}</p>
+    </section>
+
+    <section class="mb-10">
+      <h2 class="section-heading">Publications</h2>
       <div v-for="(publish, index) in pub" :key="index">
-        <p class="mt-2">
+        <p class="mt-3">
           <a
             class="text-black hover:text-green-700"
             :href="publink[index]"
@@ -50,11 +93,12 @@
           >
         </p>
       </div>
-    </div>
-    <div class="mb-8">
-      <h2 class="font-bold text-xl">Abstracts</h2>
+    </section>
+
+    <section class="mb-10">
+      <h2 class="section-heading">Abstracts</h2>
       <div v-for="(abs, index) in abstract" :key="index">
-        <p class="mt-2">
+        <p class="mt-3">
           <a
             class="text-black hover:text-green-700"
             :href="abstractlink[index]"
@@ -62,35 +106,39 @@
           >
         </p>
       </div>
-    </div>
-    <div class="mb-8">
-      <h2 class="font-bold text-xl">Education</h2>
+    </section>
+
+    <section class="mb-10">
+      <h2 class="section-heading">Awards</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+        <div class="flex flex-col items-center">
+          <img
+            class="w-full max-w-md h-auto"
+            src="assets/top_100_badge_2024.png"
+            alt="top_100_badge"
+          />
+          <p class="mt-2 text-center">Top 100 Analytics Professional 2024</p>
+        </div>
+        <div class="flex flex-col items-center">
+          <img
+            class="w-full max-w-md h-auto"
+            src="assets/dayton_startup_weekend_2025/dry_guy.jpeg"
+            alt="top_100_badge"
+          />
+          <p class="mt-2 text-center">
+            Dayton Startup Weekend 2025 - 1st Place: Dry Guy - The plant health
+            monitor that also was the Crowd Favorite.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-heading">Education</h2>
       <div v-for="(edu, index) in school" :key="index">
-        <p class="mt-2">{{ edu }}</p>
+        <p class="mt-3">{{ edu }}</p>
       </div>
-    </div>
-    <h2 class="font-bold text-xl">Awards</h2>
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
-      <div class="flex flex-col items-center">
-        <img
-          class="w-full max-w-md h-auto"
-          src="assets/top_100_badge_2024.png"
-          alt="top_100_badge"
-        />
-        <p class="mt-2 text-center">Top 100 Analytics Professional 2024</p>
-      </div>
-      <div class="flex flex-col items-center">
-        <img
-          class="w-full max-w-md h-auto"
-          src="assets/dayton_startup_weekend_2025/dry_guy.jpeg"
-          alt="top_100_badge"
-        />
-        <p class="mt-2 text-center">
-          Dayton Startup Weekend 2025 - 1st Place: Dry Guy - The plant health
-          monitor that also was the Crowd Favorite.
-        </p>
-      </div>
-    </div>
+    </section>
   </div>
 </template>
 
@@ -98,20 +146,24 @@
 export default {
   data() {
     return {
+      summary:
+        "I have 6+ years delivering data analysis, ETL, and data visualization across federal programs. SQL, Python, R, Tableau, Power BI, Databricks, database administration. Additionally, I am self-driven with personal projects utilizing Google Cloud Platform (GCP), Azure, various Python frameworks, JavaScript and associated frameworks, and am part of a local coding meetup.",
+      clearance: "Secret and Top Secret / SCI Eligible",
       skills: [
         "SQL",
         "Python",
         "R",
         "Tableau",
-        "Microsoft Excel",
-        "Smartabase",
-        "Proficient in a variety of performance technologies (e.g. force plates, velocity-based training devices, AMS)",
+        "Power BI",
+        "Power Query",
+        "Databricks",
+        "Excel",
       ],
       certs: [
-        "ScrumAlliance Certified Scrum Master",
-        "CompTIA Security+",
+        "CompTIA Security+ (Lapsed)",
+        "ScrumAlliance Certified Scrum Master (Lapsed)",
         "Microsoft Certified: Azure Administrator Associate",
-        "Certified Strength and Conditioning Speciapst (CSCS) – National Strength & Conditioning Association (NSCA)",
+        "Certified Strength and Conditioning Specialist (CSCS) – National Strength & Conditioning Association (NSCA)",
       ],
       pub: [
         "Merrigan, J., Strang, A., Eckerle, J., Mackowski, N., Hierholzer, K., Ray, N., Smith, R., Hagen, J. and Briggs, R., 2024. Countermovement jump force-time curve analyses: reliability and comparability across force plate systems. The Journal of Strength & Conditioning Research, 38(1), pp.30-37.",
@@ -154,51 +206,78 @@ export default {
       ],
       exp: [
         {
-          exptitle:
-            "Sr. Analyst, Human Capital Analyst / People Analytics Data Analyst – Supporting NASA -npm Logistics Management Institute (LMI)",
-          expdesc:
-            "I collaborate with Executive Services, Talent Learning & Development, and Talent Management to identify critical business challenges and deliver actionable insights through data visualization, dashboarding, automation, and reporting. Utilizing tools such as SQL, R, Python, and Tableau, I extract, transform, and visualize data to support human capital initiatives and provide strategic insights. Additionally, I conduct attrition analysis for Executive Services and create data dictionaries and process documentation to ensure clarity and consistency among the People Analytics team.",
+          company: "LMI Consulting",
+          location: "Remote",
+          roles: [
+            {
+              title:
+                "Sr. Analyst, Human Capital Data Analyst / People Data Analyst for NASA",
+              dates: "02/2024 – Current",
+              bullets: [
+                "Work with Executive Services, HR groups to gather project requirements and then assist with data visualization, dashboarding, reporting, and automation",
+                "Build and maintain data pipelines across SQL, R, Python, Tableau, and Power BI (DAX / Power Query) for extraction, transformation, and visualization of multi-source datasets",
+                "Develop and maintain data dictionaries and process documentation",
+                "Perform attrition analysis for Executive Services",
+                "Assist in the development of Quarto and R Shiny internal products including a knowledge base and project management system",
+              ],
+            },
+            {
+              title: "Sr. Analyst, Data Engineering for DoD",
+              dates: "08/2022 – 02/2024",
+              bullets: [
+                "Administered enterprise ETL and data-integration feeds (Informatica PowerCenter) across Teradata and Oracle databases, authoring complex SQL to extract, reconcile, and maintain integrity across multiple data sources",
+                "Diagnosed and resolved ETL failures through log analysis, improving pipeline reliability and reporting accuracy",
+              ],
+            },
+          ],
         },
         {
-          exptitle:
-            "Sr. Analyst, Data Engineering – Supporting Air Force - Logistics Management Institute (LMI)",
-          expdesc:
-            "I oversaw and ensured the efficient management of ETL feeds, leveraging tools such as Informatica PowerCenter. My responsibilities also involved conducting investigations and rectifying any ETL failures. I utilized Teradata and Oracle SQL for a variety of tasks, including the updating, removal, and retrieval of information from databases. In addition, I performed file alterations using the Linux command line. Furthermore, I worked with customers to ensure their data management needs were satisfied.",
+          company:
+            "InfoSciTex, Inc. (DoD Contractor), for Air Force Research Labs",
+          location: "Wright-Patterson AFB, OH",
+          roles: [
+            {
+              title: "Data Analyst and Associate Researcher for STRONG Lab",
+              dates: "Scientist II 6/2021 – 8/2022; Scientist I 6/2019 – 6/2021",
+              bullets: [
+                "Served as data analyst for human performance staff embedded in Special Forces units, supporting Smartabase, a data management system",
+                "Provided onboarding for new hires (Athletic Trainers, Physical Therapists, Dietitians, Psychologists)",
+                "Developed new data visualizations and forms for existing staff",
+                "Provided analytical support",
+                "Collaborated with human performance staff in research design, logistical plans for performance enhancement, facility use, experimental data collection, and manpower utilization",
+                "Gathered and interpreted data in analytics reports",
+                "Served as liaison between research staff and data scientists",
+              ],
+            },
+          ],
         },
         {
-          exptitle:
-            "Associate Researcher and Sports Scientist – InfoSciTex, Inc. (IST)",
-          expdesc:
-            "My primary role consisted of research in enhancing the physical and cognitive domains of Airmen and translating any findings to greater empower the impact of unit-embedded human performance staff. I collaborated with the team at the Air Force Research Labs in research design, logistical planning, facility use, data collection, and data analysis. Additionally, I served as an account manager for several units that utilized Smartabase where I developed intake forms, provided analytical support, and created data visualizations.",
-        },
-        {
-          exptitle: "Associate Researcher and Sport Scientist – ORISE",
-          expdesc:
-            "My role as a DoD Fellow entailed hands-on coaching, development and implementation of performance training for Airmen, and test administration to identify physical performance status and deficits.",
-        },
-        {
-          exptitle:
-            "Rutgers Center For Health and Human Performance – Graduate Researcher and Strength & Conditioning Coach",
-          expdesc:
-            "The research was led through a NIH-funded grant titled “A Novel Mobile Health Fitness Program for AYA Survivors of Childhood Cancer.” Additionally, I had the opportunity to work with adolescents and Division I athletes both as a Graduate Researcher and a S&C Coach. This allowed me to experience the bridge between research and application and the intricacies of each.",
-        },
-        {
-          exptitle:
-            "Rutgers Recreation – Assistant Personal Training Coordinator and Strength & Conditioning Coach",
-          expdesc:
-            "My primary role consisted of coaching individuals, club teams, and ROTC cadets.",
-        },
-        {
-          exptitle: "Rutgers Football – Student Athletic Trainer",
-          expdesc:
-            "I aided the head and assistant athletic trainers during the in-season, off-season, and training camps with regards to injury prevention, alleviation of illness, and rehabilitation of 70+ football athletes.",
+          company: "ORISE (DoD Fellow), for Air Force Research Labs",
+          location: "Wright-Patterson AFB, OH",
+          roles: [
+            {
+              title: "Associate Researcher and Sport Scientist for STRONG Lab",
+              dates: "2/2018 – 6/2019",
+              bullets: [
+                "Administered tests to identify physical performance status and deficits in Airmen",
+                "Assisted researchers in study design and data collection",
+                "Managed Smartabase, an athlete management system, for research purposes",
+              ],
+            },
+          ],
         },
       ],
       school: [
-        "M.S. in Kinesiology and Applied Physiology",
-        "B.S. in Exercise Science, Applied Kinesiology",
+        "M.S. in Kinesiology and Applied Physiology — Rutgers University",
+        "B.S. in Exercise Science, Applied Kinesiology — Rutgers University",
       ],
     };
   },
 };
 </script>
+
+<style scoped>
+.section-heading {
+  @apply text-2xl font-bold text-gray-900 pb-2 border-b border-gray-200;
+}
+</style>
