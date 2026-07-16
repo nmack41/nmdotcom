@@ -8,33 +8,31 @@
     <div class="input-form">
       <div class="form-card">
         <h3>Enter Your Mountain Project Info</h3>
-        <div class="form-group">
-          <label for="userId">User ID:</label>
-          <input
-            type="text"
-            id="userId"
-            v-model="userId"
-            placeholder="e.g. 201253016"
-            class="form-input"
-          />
-        </div>
-        <div class="form-group">
-          <label for="userName">Username:</label>
-          <input
-            type="text"
-            id="userName"
-            v-model="userName"
-            placeholder="e.g. nick-mackowski"
-            class="form-input"
-          />
-        </div>
-        <button
-          @click="viewDashboard"
-          class="load-btn"
-          :disabled="!isValid"
-        >
-          View my Dashboard on Onsightful
-        </button>
+        <form @submit.prevent="viewDashboard">
+          <div class="form-group">
+            <label for="userId">User ID:</label>
+            <input
+              type="text"
+              id="userId"
+              v-model="userId"
+              placeholder="e.g. 201253016"
+              class="form-input"
+            />
+          </div>
+          <div class="form-group">
+            <label for="userName">Username:</label>
+            <input
+              type="text"
+              id="userName"
+              v-model="userName"
+              placeholder="e.g. nick-mackowski"
+              class="form-input"
+            />
+          </div>
+          <button type="submit" class="load-btn" :disabled="!isValid">
+            View my Climbs on Onsightful
+          </button>
+        </form>
         <p v-if="lastOpenedUrl" class="fallback-note">
           If a new tab didn't open,
           <a
@@ -73,6 +71,14 @@ export default {
   computed: {
     isValid() {
       return this.userId.trim() !== "" && this.userName.trim() !== "";
+    },
+  },
+  watch: {
+    userId() {
+      this.lastOpenedUrl = "";
+    },
+    userName() {
+      this.lastOpenedUrl = "";
     },
   },
   methods: {
