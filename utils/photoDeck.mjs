@@ -22,7 +22,7 @@ export const STYLES = [
   { name: "Full Manual", cat: "Exposure", settings: "M · you decide", why: "The graduation card: you set aperture, shutter, AND ISO.", how: "Mode dial to M. Watch the meter at the bottom of the screen — get it to 0, take the shot, then push it to −1 and +1 on purpose. Now you own the triangle." },
 ];
 
-export const SUBJECTS = ["Reflections", "Shadows", "Hands at work", "Your morning drink", "Something red", "Water", "A window", "A door", "Signs & typography", "Stairs", "Trees or leaves", "Clouds", "Your shoes", "A pet or animal", "Traffic or motion", "A corner of your home", "Your climbing gear", "Your running route", "Texture, up close", "Light itself"];
+export const SUBJECTS = ["One dominant color", "Something mid-motion", "A story in two frames", "The space between people", "Weather in progress", "Pattern & repetition", "A stranger's world", "Hard vs. soft", "Something mid-change", "A quiet corner", "Tiny against vast", "The unnoticed everyday", "One small gesture", "Near to far", "Something waiting", "A collection of things", "Warm vs. cold", "Beautifully imperfect", "The last light of day", "A sense of scale"];
 
 // "YYYY-Www" ISO 8601 week for a date (weeks start Monday; week 1 contains the first Thursday).
 export function currentISOWeek(date = new Date()) {
