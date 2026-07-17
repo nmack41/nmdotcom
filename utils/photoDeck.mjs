@@ -24,6 +24,127 @@ export const STYLES = [
 
 export const SUBJECTS = ["One dominant color", "Something mid-motion", "A story in two frames", "The space between people", "Weather in progress", "Pattern & repetition", "A stranger's world", "Hard vs. soft", "Something mid-change", "A quiet corner", "Tiny against vast", "The unnoticed everyday", "One small gesture", "Near to far", "Something waiting", "A collection of things", "Warm vs. cold", "Beautifully imperfect", "The last light of day", "A sense of scale"];
 
+// ── Deck session: a "roll of film" of committed draws ──────────────────────
+// A session walks two independently shuffled decks so nothing repeats until a
+// deck is exhausted, and keeps every committed frame as history. rng is
+// injectable for tests; state is a plain JSON-safe object so it can persist.
+
+function shuffledIndices(n, rng = Math.random) {
+  const a = Array.from({ length: n }, (_, i) => i);
+  for (let i = n - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+export function newSession(rng = Math.random) {
+  return {
+    styleOrder: shuffledIndices(STYLES.length, rng),
+    subjectOrder: shuffledIndices(SUBJECTS.length, rng),
+    stylePos: -1,
+    subjectPos: -1,
+    frames: [],
+  };
+}
+
+// Advance one deck cursor; on exhaustion reshuffle, avoiding a back-to-back
+// repeat across the boundary.
+function advance(state, orderKey, posKey, n, rng) {
+  if (state[posKey] + 1 >= n) {
+    const last = state[orderKey][n - 1];
+    const order = shuffledIndices(n, rng);
+    if (n > 1 && order[0] === last) {
+      const j = 1 + Math.floor(rng() * (n - 1));
+      [order[0], order[j]] = [order[j], order[0]];
+    }
+    state[orderKey] = order;
+    state[posKey] = 0;
+  } else {
+    state[posKey] += 1;
+  }
+}
+
+function pick(state) {
+  return {
+    subject: SUBJECTS[state.subjectOrder[state.subjectPos]],
+    style: STYLES[state.styleOrder[state.stylePos]].name,
+  };
+}
+
+export function currentFrame(state) {
+  return state.frames.length ? state.frames[state.frames.length - 1] : null;
+}
+
+export function drawFrame(state, rng = Math.random) {
+  advance(state, "styleOrder", "stylePos", STYLES.length, rng);
+  advance(state, "subjectOrder", "subjectPos", SUBJECTS.length, rng);
+  state.frames.push(pick(state));
+}
+
+export function redrawSubject(state, rng = Math.random) {
+  if (!state.frames.length) return;
+  advance(state, "subjectOrder", "subjectPos", SUBJECTS.length, rng);
+  state.frames[state.frames.length - 1] = pick(state);
+}
+
+export function redrawStyle(state, rng = Math.random) {
+  if (!state.frames.length) return;
+  advance(state, "styleOrder", "stylePos", STYLES.length, rng);
+  state.frames[state.frames.length - 1] = pick(state);
+}
+
+export function serializeSession(state) {
+  return JSON.stringify(state);
+}
+
+function isPermutation(arr, n) {
+  return (
+    Array.isArray(arr) &&
+    arr.length === n &&
+    new Set(arr).size === n &&
+    arr.every((v) => Number.isInteger(v) && v >= 0 && v < n)
+  );
+}
+
+export function deserializeSession(json) {
+  if (typeof json !== "string" || !json) return null;
+  let s;
+  try {
+    s = JSON.parse(json);
+  } catch {
+    return null;
+  }
+  if (
+    !s ||
+    typeof s !== "object" ||
+    !isPermutation(s.styleOrder, STYLES.length) ||
+    !isPermutation(s.subjectOrder, SUBJECTS.length) ||
+    !Number.isInteger(s.stylePos) ||
+    s.stylePos < -1 ||
+    s.stylePos >= STYLES.length ||
+    !Number.isInteger(s.subjectPos) ||
+    s.subjectPos < -1 ||
+    s.subjectPos >= SUBJECTS.length ||
+    !Array.isArray(s.frames) ||
+    !s.frames.every(
+      (f) =>
+        f &&
+        SUBJECTS.includes(f.subject) &&
+        STYLES.some((st) => st.name === f.style)
+    )
+  ) {
+    return null;
+  }
+  return {
+    styleOrder: s.styleOrder,
+    subjectOrder: s.subjectOrder,
+    stylePos: s.stylePos,
+    subjectPos: s.subjectPos,
+    frames: s.frames.map((f) => ({ subject: f.subject, style: f.style })),
+  };
+}
+
 // "YYYY-Www" ISO 8601 week for a date (weeks start Monday; week 1 contains the first Thursday).
 export function currentISOWeek(date = new Date()) {
   const d = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));

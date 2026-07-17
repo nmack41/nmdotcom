@@ -2,31 +2,33 @@
   <div class="pc">
     <div class="pc-nav">
       <div class="pc-nav-brand">PHOTO CHALLENGE</div>
-      <a
+      <button
         class="pc-nav-link"
-        :aria-current="screen === 'deck' ? 'page' : undefined"
+        :aria-current="screen === 'deck' ? 'true' : undefined"
         @click="screen = 'deck'"
-        >The Deck</a
       >
-      <a
+        The Deck
+      </button>
+      <button
         class="pc-nav-link"
-        :aria-current="screen === 'learn' ? 'page' : undefined"
+        :aria-current="screen === 'learn' ? 'true' : undefined"
         @click="screen = 'learn'"
-        >Lesson Zero</a
       >
+        Lesson Zero
+      </button>
     </div>
 
     <!-- ═══ The Deck ═══ -->
-    <div v-if="screen === 'deck'" class="pane">
-      <div class="kick pc-kick-space">α6300 · E 16–50MM · FIELD DECK</div>
+    <div v-if="screen === 'deck'" class="pc-pane">
+      <div class="pc-kick pc-kick-space">α6300 · E 16–50MM · FIELD DECK</div>
       <h1 class="pc-h1">Draw a shot. Go make it.</h1>
-      <p class="text-muted pc-lede">
-        One random subject, one technique to try on it. No thinking — just
-        press the shutter and go shoot what you're dealt.
+      <p class="pc-text-muted pc-lede">
+        One random subject, one technique to try on it. Dealt cards leave the
+        deck — no repeats until you've shot the whole roll.
       </p>
 
       <div class="pc-drawbar">
-        <button class="btn btn-primary pc-btn-big" @click="dash">
+        <button class="pc-btn pc-btn-primary pc-btn-big pc-btn-deal" @click="deal">
           <svg
             width="20"
             height="20"
@@ -45,175 +47,140 @@
             <path d="M14.31 16H2.83" />
             <path d="m16.62 12-5.74 9.94" />
           </svg>
-          <span>{{ style ? "Deal again" : "Draw a shot" }}</span>
+          <span>{{ frame ? "Deal again" : "Draw a shot" }}</span>
         </button>
-        <div class="pc-frame-label">{{ frameLabel }}</div>
+        <button v-if="frame" class="pc-new-roll" @click="startNewRoll">
+          New roll
+        </button>
+        <div :key="frames.length" class="pc-frame-label">{{ frameLabel }}</div>
       </div>
 
       <div class="pc-weekly">
-        <span class="kick kick-muted">This week · {{ weeklyWeek }}</span>
+        <span class="pc-kick pc-kick-muted">This week · {{ weeklyWeek }}</span>
         <span class="pc-weekly-pair">
           <b>{{ weekly.subject }}</b> × <b>{{ weekly.style.name }}</b>
         </span>
+        <span class="pc-chip">{{ weekly.style.settings }}</span>
         <NuxtLink class="pc-weekly-link" to="/blog/photography"
           >journal it →</NuxtLink
         >
       </div>
 
-      <div v-if="style" class="pc-cards">
-        <div class="pc-card pc-card-subject">
-          <div class="kick kick-muted">Subject — what to shoot</div>
-          <div class="pc-subject-name">{{ subject }}</div>
-          <button class="btn btn-secondary pc-self-start" @click="nextSubject">
+      <div v-if="frame" class="pc-cards" aria-live="polite">
+        <div :key="`s${subjectSeq}`" class="pc-card pc-card-subject pc-deal-in">
+          <div class="pc-kick pc-kick-muted">Subject — what to shoot</div>
+          <div class="pc-subject-ghost" aria-hidden="true">{{ frameNum }}</div>
+          <div class="pc-subject-name">{{ frame.subject }}</div>
+          <button class="pc-btn pc-btn-secondary pc-self-start" @click="redoSubject">
             Redraw subject
           </button>
         </div>
 
-        <div class="pc-card pc-card-style">
+        <div
+          :key="`y${styleSeq}`"
+          class="pc-card pc-card-style pc-deal-in pc-deal-in--late"
+        >
           <div class="pc-card-style-head">
-            <div class="kick">Style — how to shoot</div>
-            <span class="tag tag-outline">{{ style.cat }}</span>
+            <div class="pc-kick">Style — how to shoot</div>
+            <span class="pc-tag pc-tag-outline">{{ style.cat }}</span>
           </div>
           <div class="pc-style-name">{{ style.name }}</div>
-          <div class="pc-style-art" v-html="artString(style.name)"></div>
+          <div class="pc-style-art"><PhotoStyleArt :name="style.name" /></div>
           <div class="pc-settings">{{ style.settings }}</div>
           <p class="pc-style-why">{{ style.why }}</p>
           <p v-if="showHow" class="pc-style-how">{{ style.how }}</p>
           <div class="pc-card-actions">
-            <button class="btn btn-primary" @click="showHow = !showHow">
+            <button class="pc-btn pc-btn-primary" @click="showHow = !showHow">
               {{ showHow ? "Hide setup" : "Show me how" }}
             </button>
-            <button class="btn btn-secondary" @click="nextStyle">
+            <button class="pc-btn pc-btn-secondary" @click="redoStyle">
               Redraw style
             </button>
           </div>
         </div>
       </div>
 
-      <div v-else class="pc-empty">
-        <div class="pc-empty-title">
-          Press <span class="pc-accent">Draw a shot</span> to deal your first
-          frame.
+      <template v-else>
+        <div class="pc-cards">
+          <button
+            v-for="back in ['Subject', 'Style']"
+            :key="back"
+            class="pc-card-back"
+            :aria-label="`Draw a shot (flips the ${back.toLowerCase()} card)`"
+            @click="deal"
+          >
+            <svg
+              class="pc-card-back-mark"
+              width="44"
+              height="44"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <path d="m14.31 8 5.74 9.94" />
+              <path d="M9.69 8h11.48" />
+              <path d="m7.38 12 5.74-9.94" />
+              <path d="M9.69 16 3.95 6.06" />
+              <path d="M14.31 16H2.83" />
+              <path d="m16.62 12-5.74 9.94" />
+            </svg>
+            <span class="pc-card-back-label">{{ back }}</span>
+          </button>
         </div>
-        <p class="text-muted pc-empty-sub">
+        <p class="pc-text-muted pc-empty-sub">
           New to the camera? Start with
-          <span class="pc-learn-link" @click="screen = 'learn'"
-            >Lesson Zero</span
+          <button class="pc-learn-link" @click="screen = 'learn'">
+            Lesson Zero</button
           >
           — five minutes on what the three dials do.
         </p>
-      </div>
+      </template>
+
+      <section v-if="frames.length > 1" class="pc-sheet">
+        <div class="pc-sheet-head">
+          <span class="pc-kick pc-kick-muted">Contact sheet — the roll so far</span>
+          <span class="pc-sheet-count">{{ frames.length }} frames</span>
+        </div>
+        <ol ref="stripEl" class="pc-sheet-strip">
+          <li
+            v-for="(f, i) in frames"
+            :key="i"
+            class="pc-sheet-frame"
+            :class="{ 'pc-sheet-frame--live': i === frames.length - 1 }"
+          >
+            <span class="pc-sheet-num">{{ String(i + 1).padStart(2, "0") }}</span>
+            <span class="pc-sheet-subject">{{ f.subject }}</span>
+            <span class="pc-sheet-style">{{ f.style }}</span>
+          </li>
+        </ol>
+      </section>
     </div>
 
     <!-- ═══ Lesson Zero ═══ -->
-    <div v-else class="pane">
-      <div class="kick pc-kick-space">Lesson Zero — the one idea</div>
-      <h1 class="pc-h1 pc-h1-learn">A photo is a recipe for light.</h1>
-      <p class="pc-lede-learn">
-        Every photo needs a certain amount of light — not too much (blown-out
-        white), not too little (murky black). Your camera collects that light
-        with exactly three controls, and <b>each one has a side effect</b>.
-        Photography is choosing which side effects you want. That's the whole
-        game.
-      </p>
-
-      <hr class="hr" />
-      <div class="kick kick-muted pc-section-kick">
-        The three controls — tap to open
-      </div>
-
-      <div class="pc-triangle">
-        <div v-for="row in TRIANGLE" :key="row.key" class="pc-tri-cell">
-          <div class="pc-tri-head" @click="toggleLesson(row.key)">
-            <div>
-              <div class="pc-tri-name">{{ row.name }}</div>
-              <div class="pc-tri-dial">{{ row.dial }}</div>
-            </div>
-            <div class="pc-tri-sign">
-              {{ openLesson === row.key ? "−" : "+" }}
-            </div>
-          </div>
-          <div v-if="openLesson === row.key" class="pc-tri-body">
-            <div>{{ row.what }}</div>
-            <div class="pc-tri-gotcha">{{ row.gotcha }}</div>
-            <div>{{ row.side }}</div>
-            <div class="pc-tri-oncam">{{ row.onCam }}</div>
-          </div>
-        </div>
-      </div>
-
-      <hr class="hr" />
-      <div class="kick pc-kick-space">Try it — bright sunny afternoon</div>
-      <p class="pc-sim-intro">
-        Pick one from each row and watch the exposure and side effects. Every
-        choice trades light against a look. The stops are real — this is how
-        your a6300 meters a sunny scene.
-      </p>
-
-      <div class="pc-sim">
-        <div class="pc-sim-rows">
-          <div v-for="simRow in simRows" :key="simRow.name">
-            <div class="kick kick-muted pc-sim-row-kick">
-              {{ simRow.name }}
-            </div>
-            <div class="pc-sim-opts">
-              <button
-                v-for="(opt, i) in simRow.opts"
-                :key="opt.label"
-                class="pc-pill"
-                :class="{ 'pc-pill--active': sim[simRow.key] === i }"
-                @click="sim[simRow.key] = i"
-              >
-                {{ opt.label }}
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div>
-          <div class="pc-meter">
-            <div class="kick pc-meter-kick">Meter readout</div>
-            <div class="pc-verdict" :style="{ color: verdict.color }">
-              {{ verdict.text }}
-            </div>
-            <div class="pc-meter-rule"></div>
-            <div class="pc-meter-line">— {{ AP[sim.aperture].effect }}</div>
-            <div class="pc-meter-line">— {{ SH[sim.shutter].effect }}</div>
-            <div class="pc-meter-line">— {{ ISO[sim.iso].effect }}</div>
-          </div>
-          <p class="text-muted pc-homework">
-            Homework: find a good exposure with a <i>frozen</i>, <i>clean</i>,
-            <i>blurry-background</i> look. Then find one with everything sharp.
-            Notice what you gave up each time.
-          </p>
-        </div>
-      </div>
-
-      <hr class="hr" />
-      <button class="btn btn-primary pc-btn-big" @click="dealMeIn">
-        <svg
-          width="20"
-          height="20"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <path d="M5 12h14" />
-          <path d="m12 5 7 7-7 7" />
-        </svg>
-        <span>I'm ready — deal me in</span>
-      </button>
-    </div>
+    <PhotoLessonZero v-else @deal="dealMeIn" />
   </div>
 </template>
 
 <script setup>
 definePageMeta({ layout: false });
 
-import { STYLES, SUBJECTS, weeklyDraw, currentISOWeek } from "~/utils/photoDeck.mjs";
+import {
+  STYLES,
+  weeklyDraw,
+  currentISOWeek,
+  newSession,
+  drawFrame,
+  redrawSubject,
+  redrawStyle,
+  currentFrame,
+  serializeSession,
+  deserializeSession,
+} from "~/utils/photoDeck.mjs";
 
 const weeklyWeek = currentISOWeek();
 const weekly = weeklyDraw(weeklyWeek);
@@ -223,206 +190,136 @@ useHead({
   link: [
     {
       rel: "stylesheet",
-      href: "https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap",
+      href: "https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Spline+Sans+Mono:wght@500;700&display=swap",
     },
   ],
 });
 
-const TRIANGLE = [
-  { key: "aperture", name: "APERTURE", dial: "f-numbers · A on the mode dial", what: "A hole inside the lens that opens and closes, like the pupil of your eye. Wider hole = more light gets in.", gotcha: "The numbers are backwards: f/3.5 is a BIG opening, f/22 is a TINY one. Low number = lots of light.", side: "Side effect: big openings (low f) blur the background. Tiny openings (high f) keep everything sharp.", onCam: "On your a6300: mode dial to A, then spin the top dial. Your 16-50mm ranges from f/3.5 (at 16mm) to f/22-36." },
-  { key: "shutter", name: "SHUTTER SPEED", dial: "fractions of a second · S on the mode dial", what: "How long the sensor is exposed to light — a blink. 1/1000s is a fast blink, 1/4s is a long stare.", gotcha: "Longer time = more light, but anything that moves during the blink becomes a streak — including your hands shaking.", side: "Side effect: fast shutters freeze motion, slow shutters blur it. Below ~1/60s handheld, shake creeps in.", onCam: "On your a6300: mode dial to S, spin the top dial. Range: 30s to 1/4000s." },
-  { key: "iso", name: "ISO", dial: "sensor sensitivity · ISO button", what: "An amplifier for the light you captured — turning up the volume on a quiet signal.", gotcha: "It doesn't add real light. It brightens what you got, and like turning up cheap speakers, it adds noise (grain).", side: "Side effect: ISO 100 is clean, ISO 6400 is visibly grainy. It's the 'fix it' knob when the other two can't.", onCam: "On your a6300: press the right side of the control wheel (marked ISO). Native range: 100-25,600." },
-];
-
-const AP = [
-  { label: "f/3.5", light: 4, effect: "background melts away" },
-  { label: "f/8", light: 2, effect: "most things in focus" },
-  { label: "f/22", light: -1, effect: "everything sharp" },
-];
-const SH = [
-  { label: "1/1000s", light: -3, effect: "motion frozen" },
-  { label: "1/60s", light: 1, effect: "normal handheld" },
-  { label: "1/4s", light: 5, effect: "streaks + shake blur" },
-];
-const ISO = [
-  { label: "ISO 100", light: 0, effect: "clean, no grain" },
-  { label: "ISO 800", light: 3, effect: "a little grain" },
-  { label: "ISO 6400", light: 6, effect: "visible grain" },
-];
-
-function shuffle(arr) {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
+const STORAGE_KEY = "photo-challenge-roll-v1";
 
 const screen = ref("deck");
-const styleDeck = ref(shuffle(STYLES));
-const subjectDeck = ref(shuffle(SUBJECTS));
-const styleIdx = ref(-1);
-const subjectIdx = ref(-1);
 const showHow = ref(false);
-const drawCount = ref(0);
-const openLesson = ref(null);
-const sim = reactive({ aperture: 1, shutter: 1, iso: 0 });
+const session = reactive(newSession());
+// Bumped on every card change so the keyed card re-mounts and re-deals.
+const subjectSeq = ref(0);
+const styleSeq = ref(0);
+const stripEl = ref(null);
 
+const frames = computed(() => session.frames);
+const frame = computed(() => currentFrame(session));
 const style = computed(() =>
-  styleIdx.value >= 0 ? styleDeck.value[styleIdx.value] : null
+  frame.value ? STYLES.find((s) => s.name === frame.value.style) : null
 );
-const subject = computed(() =>
-  subjectIdx.value >= 0 ? subjectDeck.value[subjectIdx.value] : null
-);
+const frameNum = computed(() => String(frames.value.length).padStart(2, "0"));
 const frameLabel = computed(() =>
-  drawCount.value > 0
-    ? `Frame ${String(drawCount.value).padStart(2, "0")}`
+  frames.value.length > 0
+    ? `Frame ${frameNum.value}`
     : "20 subjects · 20 styles"
 );
 
-const verdict = computed(() => {
-  const sum =
-    AP[sim.aperture].light + SH[sim.shutter].light + ISO[sim.iso].light;
-  if (sum >= 4)
-    return { text: "Way too bright — blown out white", color: "var(--color-accent-500)" };
-  if (sum >= 2)
-    return { text: "A bit too bright", color: "var(--color-accent-400)" };
-  if (sum > -2) return { text: "Good exposure ✓", color: "var(--color-bg)" };
-  if (sum > -4)
-    return { text: "A bit too dark", color: "var(--color-accent-400)" };
-  return { text: "Way too dark — murky black", color: "var(--color-accent-500)" };
-});
-
-const simRows = [
-  { key: "aperture", name: "Aperture", opts: AP },
-  { key: "shutter", name: "Shutter", opts: SH },
-  { key: "iso", name: "ISO", opts: ISO },
-];
-
-function nextStyle() {
+function deal() {
   showHow.value = false;
-  if (styleIdx.value + 1 >= styleDeck.value.length) {
-    styleDeck.value = shuffle(STYLES);
-    styleIdx.value = 0;
-  } else {
-    styleIdx.value += 1;
-  }
+  drawFrame(session);
+  subjectSeq.value += 1;
+  styleSeq.value += 1;
 }
-function nextSubject() {
-  if (subjectIdx.value + 1 >= subjectDeck.value.length) {
-    subjectDeck.value = shuffle(SUBJECTS);
-    subjectIdx.value = 0;
-  } else {
-    subjectIdx.value += 1;
-  }
+function redoSubject() {
+  redrawSubject(session);
+  subjectSeq.value += 1;
 }
-function dash() {
-  nextStyle();
-  nextSubject();
-  drawCount.value += 1;
+function redoStyle() {
+  showHow.value = false;
+  redrawStyle(session);
+  styleSeq.value += 1;
+}
+function startNewRoll() {
+  showHow.value = false;
+  Object.assign(session, newSession());
+  subjectSeq.value += 1;
+  styleSeq.value += 1;
 }
 function dealMeIn() {
   screen.value = "deck";
-  dash();
-}
-function toggleLesson(key) {
-  openLesson.value = openLesson.value === key ? null : key;
+  deal();
 }
 
-function artString(name) {
-  switch (name) {
-    case "Shallow Depth of Field":
-      return `<svg viewBox="0 0 300 110" width="100%" style="display:block"><defs><filter id="a"><feGaussianBlur stdDeviation="4"/></filter></defs><rect width="300" height="110" fill="#D8DFCB"/><g filter="url(#a)"><circle cx="55" cy="34" r="22" fill="#8FA173"/><circle cx="140" cy="27" r="18" fill="#7C9469"/><circle cx="235" cy="37" r="24" fill="#9BAF7E"/><rect x="0" y="62" width="300" height="48" fill="#B9C49B"/></g><circle cx="150" cy="52" r="15" fill="#1C1B1A"/><rect x="136" y="66" width="28" height="44" rx="9" fill="#1C1B1A"/></svg>`;
-    case "Everything Sharp":
-      return `<svg viewBox="0 0 300 110" width="100%" style="display:block"><rect width="300" height="110" fill="#C7D6E2"/><circle cx="250" cy="24" r="12" fill="#F2D06B"/><polygon points="0,110 70,38 150,110" fill="#5C6B5A"/><polygon points="90,110 180,25 275,110" fill="#3E4C3E"/><polygon points="200,110 260,55 300,90 300,110" fill="#2C372C"/><rect x="0" y="98" width="300" height="12" fill="#8FA173"/></svg>`;
-    case "Freeze It":
-      return `<svg viewBox="0 0 300 110" width="100%" style="display:block"><rect width="300" height="110" fill="#16324A"/><ellipse cx="150" cy="92" rx="60" ry="10" fill="#2B5878"/><path d="M110 90 Q118 55 126 88 M135 90 Q143 42 151 88 M160 90 Q168 50 176 88 M185 90 Q191 62 196 89" stroke="#BFDDF2" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="122" cy="42" r="4" fill="#BFDDF2"/><circle cx="149" cy="28" r="5" fill="#BFDDF2"/><circle cx="176" cy="38" r="4" fill="#BFDDF2"/><circle cx="199" cy="52" r="3" fill="#BFDDF2"/></svg>`;
-    case "Show the Motion":
-      return `<svg viewBox="0 0 300 110" width="100%" style="display:block"><rect width="300" height="110" fill="#DDD8CE"/><rect x="52" y="18" width="6" height="82" fill="#1C1B1A"/><circle cx="55" cy="14" r="7" fill="#1C1B1A"/><rect x="120" y="30" width="120" height="10" rx="5" fill="#E8630A" opacity="0.35"/><rect x="110" y="46" width="130" height="10" rx="5" fill="#E8630A" opacity="0.55"/><rect x="125" y="62" width="115" height="10" rx="5" fill="#E8630A" opacity="0.75"/><rect x="118" y="78" width="122" height="10" rx="5" fill="#E8630A" opacity="0.5"/></svg>`;
-    case "Panning": {
-      let s = "";
-      [14, 26, 38, 50, 62, 74, 86, 98].forEach((y, i) => {
-        s += `<rect x="${-10 + (i % 3) * 8}" y="${y}" width="320" height="4" fill="#A9A294" opacity="${0.4 + (i % 3) * 0.15}"/>`;
-      });
-      return `<svg viewBox="0 0 300 110" width="100%" style="display:block"><rect width="300" height="110" fill="#CFC8B8"/>${s}<circle cx="120" cy="82" r="14" fill="none" stroke="#1C1B1A" stroke-width="4"/><circle cx="185" cy="82" r="14" fill="none" stroke="#1C1B1A" stroke-width="4"/><path d="M120 82 L150 50 L185 82 M150 50 L162 50" stroke="#1C1B1A" stroke-width="4" fill="none"/><circle cx="150" cy="38" r="9" fill="#E8630A"/></svg>`;
+onMounted(() => {
+  try {
+    const restored = deserializeSession(localStorage.getItem(STORAGE_KEY));
+    if (restored) {
+      Object.assign(session, restored);
+      subjectSeq.value += 1;
+      styleSeq.value += 1;
     }
-    case "Silhouette":
-      return `<svg viewBox="0 0 300 110" width="100%" style="display:block"><defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F7C873"/><stop offset="100%" stop-color="#D95E1E"/></linearGradient></defs><rect width="300" height="110" fill="url(#s)"/><circle cx="150" cy="72" r="20" fill="#FFF0D0"/><rect x="0" y="88" width="300" height="22" fill="#1C0F08"/><circle cx="150" cy="52" r="10" fill="#1C0F08"/><path d="M138 88 L142 60 L158 60 L162 88 Z" fill="#1C0F08"/><path d="M142 64 L126 50 M158 64 L174 50" stroke="#1C0F08" stroke-width="5" stroke-linecap="round"/></svg>`;
-    case "Golden Hour":
-      return `<svg viewBox="0 0 300 110" width="100%" style="display:block"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F4D9A8"/><stop offset="100%" stop-color="#F2A93B"/></linearGradient></defs><rect width="300" height="110" fill="url(#g)"/><circle cx="42" cy="78" r="16" fill="#FFE9B8"/><rect x="0" y="84" width="300" height="26" fill="#C98A3F"/><circle cx="180" cy="56" r="8" fill="#6B4A2B"/><rect x="174" y="63" width="12" height="22" rx="4" fill="#6B4A2B"/><polygon points="186,84 250,92 258,98 186,96" fill="#8A5A24" opacity="0.6"/></svg>`;
-    case "Embrace the Grain": {
-      let s = "";
-      for (let i = 0; i < 90; i++) {
-        s += `<circle cx="${(i * 37 + 11) % 300}" cy="${(i * 53 + 7) % 110}" r="0.9" fill="#C9C3B8" opacity="0.45"/>`;
-      }
-      return `<svg viewBox="0 0 300 110" width="100%" style="display:block"><rect width="300" height="110" fill="#101820"/><circle cx="240" cy="26" r="12" fill="#E7E2D6"/><rect x="20" y="60" width="30" height="50" fill="#1E2A36"/><rect x="58" y="45" width="24" height="65" fill="#243240"/><rect x="90" y="68" width="34" height="42" fill="#1E2A36"/><rect x="132" y="52" width="26" height="58" fill="#243240"/>${s}</svg>`;
-    }
-    case "Shoot Into the Light":
-      return `<svg viewBox="0 0 300 110" width="100%" style="display:block"><rect width="300" height="110" fill="#F3E2C0"/><circle cx="150" cy="48" r="42" fill="#FFE9A8" opacity="0.6"/><circle cx="150" cy="48" r="24" fill="#FFD98A"/><circle cx="150" cy="58" r="11" fill="#3B372F" stroke="#FFF3C4" stroke-width="2.5"/><path d="M138 110 L141 72 L159 72 L162 110 Z" fill="#3B372F" stroke="#FFF3C4" stroke-width="2.5"/></svg>`;
-    case "Black & White":
-      return `<svg viewBox="0 0 300 110" width="100%" style="display:block"><rect width="300" height="110" fill="#F2F2F2"/><polygon points="0,110 0,30 190,110" fill="#141414"/><rect x="205" y="34" width="42" height="76" fill="#8A8A8A"/><rect x="205" y="34" width="42" height="12" fill="#4A4A4A"/><circle cx="226" cy="70" r="9" fill="#141414"/></svg>`;
-    case "Bokeh Hunt":
-      return `<svg viewBox="0 0 300 110" width="100%" style="display:block"><defs><filter id="b"><feGaussianBlur stdDeviation="3"/></filter></defs><rect width="300" height="110" fill="#141414"/><g filter="url(#b)"><circle cx="60" cy="30" r="13" fill="#E8A13B" opacity="0.85"/><circle cx="110" cy="55" r="10" fill="#F2D06B" opacity="0.8"/><circle cx="170" cy="26" r="15" fill="#E86F3B" opacity="0.85"/><circle cx="225" cy="48" r="11" fill="#F2D06B" opacity="0.75"/><circle cx="265" cy="24" r="9" fill="#E8A13B" opacity="0.8"/><circle cx="200" cy="74" r="8" fill="#E86F3B" opacity="0.7"/></g><path d="M0 104 Q90 84 160 96 T300 88" stroke="#050505" stroke-width="9" fill="none"/><circle cx="150" cy="93" r="5" fill="#9FE870"/></svg>`;
-    case "Rule of Thirds":
-      return `<svg viewBox="0 0 300 110" width="100%" style="display:block"><rect width="300" height="110" fill="#DCE6EA"/><rect x="0" y="73" width="300" height="37" fill="#B9C49B"/><line x1="100" y1="0" x2="100" y2="110" stroke="#8A857C" stroke-width="1" stroke-dasharray="4 4"/><line x1="200" y1="0" x2="200" y2="110" stroke="#8A857C" stroke-width="1" stroke-dasharray="4 4"/><line x1="0" y1="37" x2="300" y2="37" stroke="#8A857C" stroke-width="1" stroke-dasharray="4 4"/><line x1="0" y1="73" x2="300" y2="73" stroke="#8A857C" stroke-width="1" stroke-dasharray="4 4"/><circle cx="100" cy="37" r="10" fill="#E8630A"/></svg>`;
-    case "Leading Lines":
-      return `<svg viewBox="0 0 300 110" width="100%" style="display:block"><rect width="300" height="110" fill="#D9D3C7"/><polygon points="30,110 205,32 215,32 130,110" fill="#8A857C"/><line x1="80" y1="105" x2="120" y2="82" stroke="#F2EFE9" stroke-width="3" stroke-dasharray="8 8"/><line x1="140" y1="70" x2="180" y2="46" stroke="#F2EFE9" stroke-width="2" stroke-dasharray="6 6"/><circle cx="210" cy="27" r="7" fill="#E8630A"/></svg>`;
-    case "Fill the Frame":
-      return `<svg viewBox="0 0 300 110" width="100%" style="display:block"><rect width="300" height="110" fill="#EFE9DC"/><circle cx="150" cy="55" r="92" fill="#E8630A"/><circle cx="150" cy="55" r="60" fill="none" stroke="#B34A05" stroke-width="7"/><circle cx="150" cy="55" r="30" fill="none" stroke="#B34A05" stroke-width="7"/><circle cx="150" cy="55" r="8" fill="#B34A05"/></svg>`;
-    case "Negative Space":
-      return `<svg viewBox="0 0 300 110" width="100%" style="display:block"><rect width="300" height="110" fill="#E9EDF0"/><path d="M92 37 Q100 30 108 37 M108 37 Q116 30 124 37" stroke="#1C1B1A" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
-    case "Symmetry":
-      return `<svg viewBox="0 0 300 110" width="100%" style="display:block"><rect width="300" height="110" fill="#CBD8DC"/><rect x="0" y="66" width="300" height="44" fill="#9FB4BC"/><rect x="120" y="26" width="60" height="40" fill="#3B4A52"/><polygon points="120,26 150,8 180,26" fill="#2B363C"/><g opacity="0.45" transform="translate(0,132) scale(1,-1)"><rect x="120" y="26" width="60" height="40" fill="#3B4A52"/><polygon points="120,26 150,8 180,26" fill="#2B363C"/></g><line x1="150" y1="0" x2="150" y2="110" stroke="#F2EFE9" stroke-width="1" stroke-dasharray="3 5" opacity="0.7"/></svg>`;
-    case "Frame in a Frame":
-      return `<svg viewBox="0 0 300 110" width="100%" style="display:block"><rect width="300" height="110" fill="#2B2622"/><rect x="92" y="16" width="116" height="78" fill="#F2C879"/><circle cx="130" cy="42" r="11" fill="#F2A93B"/><polygon points="92,94 145,58 208,94" fill="#7C9469"/><rect x="92" y="16" width="116" height="78" fill="none" stroke="#4A4038" stroke-width="5"/></svg>`;
-    case "Get Low":
-      return `<svg viewBox="0 0 300 110" width="100%" style="display:block"><rect width="300" height="110" fill="#C7D6E2"/><circle cx="60" cy="22" r="10" fill="#F2D06B"/><rect x="176" y="8" width="16" height="102" rx="5" fill="#1C1B1A"/><circle cx="184" cy="8" r="9" fill="#1C1B1A"/><polygon points="10,110 22,66 34,110" fill="#6B8F4E"/><polygon points="42,110 58,58 74,110" fill="#5C7F42"/><polygon points="96,110 110,72 124,110" fill="#6B8F4E"/><polygon points="236,110 252,62 268,110" fill="#5C7F42"/></svg>`;
-    case "Get High":
-      return `<svg viewBox="0 0 300 110" width="100%" style="display:block"><rect width="300" height="110" fill="#B98A5A"/><line x1="100" y1="0" x2="100" y2="110" stroke="#A5773F" stroke-width="3"/><line x1="200" y1="0" x2="200" y2="110" stroke="#A5773F" stroke-width="3"/><circle cx="55" cy="55" r="26" fill="#F2EFE9"/><circle cx="55" cy="55" r="15" fill="#E8955B"/><circle cx="150" cy="46" r="22" fill="#F2EFE9"/><circle cx="150" cy="46" r="12" fill="#8FA173"/><circle cx="150" cy="88" r="10" fill="#5C4632"/><circle cx="245" cy="60" r="24" fill="#F2EFE9"/><circle cx="245" cy="60" r="13" fill="#C96F4A"/></svg>`;
-    case "Full Manual": {
-      let t = "";
-      [80, 128, 176, 224, 272].forEach((x) => {
-        t += `<line x1="${x}" y1="54" x2="${x}" y2="70" stroke="#9FE870" stroke-width="2"/>`;
-      });
-      let l = "";
-      ["-2", "-1", "0", "+1", "+2"].forEach((v, i) => {
-        l += `<text x="${80 + i * 48}" y="88" font-family="Archivo, sans-serif" font-size="11" fill="#9FE870" text-anchor="middle">${v}</text>`;
-      });
-      return `<svg viewBox="0 0 300 110" width="100%" style="display:block"><rect width="300" height="110" fill="#1C1B1A"/><text x="24" y="72" font-family="Archivo, sans-serif" font-weight="800" font-size="52" fill="#E8630A">M</text><line x1="80" y1="62" x2="272" y2="62" stroke="#4A463F" stroke-width="2"/>${t}${l}<polygon points="176,40 170,50 182,50" fill="#E8630A"/></svg>`;
-    }
-    default:
-      return "";
+  } catch {
+    /* storage unavailable — play a fresh roll */
   }
-}
+  watch(
+    session,
+    () => {
+      try {
+        localStorage.setItem(STORAGE_KEY, serializeSession(session));
+      } catch {
+        /* ignore */
+      }
+    },
+    { deep: true }
+  );
+  watch(
+    () => frames.value.length,
+    async () => {
+      await nextTick();
+      stripEl.value?.scrollTo({
+        left: stripEl.value.scrollWidth,
+        behavior: "smooth",
+      });
+    }
+  );
+});
 </script>
 
-<style scoped>
-/* Modernist design-system tokens, scoped to this page */
+<style>
+/* Modernist design-system tokens. Unscoped so PhotoLessonZero/PhotoStyleArt
+   share them — every selector is .pc-prefixed to keep it page-safe. */
 .pc {
-  --color-bg: #f3f2f2;
-  --color-surface: #eae9e9;
-  --color-text: #201e1d;
-  --color-accent: #ec3013;
-  --color-divider: color-mix(in srgb, #201e1d 40%, transparent);
-  --color-neutral-400: #bab6b6;
-  --color-neutral-500: #9b9797;
-  --color-neutral-600: #7d7979;
-  --color-neutral-700: #605d5d;
-  --color-neutral-900: #2d2b2b;
-  --color-accent-100: #fff2ef;
-  --color-accent-400: #ff9783;
-  --color-accent-500: #ff563c;
-  --color-accent-600: #dd2b0f;
-  --color-accent-700: #ae1800;
-  --color-accent-800: #7c1405;
+  /* Neutrals track the site's Tailwind gray ramp so this page sits on the same
+     white as the rest of nickmackowski.com. Accent is a muted deep-teal — the
+     tint the photography section owns, the way the climbing journal owns amber.
+     The ramp holds hue 162 throughout; only lightness moves. */
+  --color-bg: #f9fafb;
+  --color-surface: #f3f4f6;
+  --color-text: #111827;
+  --color-accent: #5a716a;
+  --color-divider: color-mix(in srgb, #111827 40%, transparent);
+  --color-neutral-400: #9ca3af;
+  --color-neutral-500: #6b7280;
+  --color-neutral-600: #4b5563;
+  --color-neutral-700: #374151;
+  --color-neutral-900: #1f2937;
+  --color-accent-100: #e7eeeb;
+  --color-accent-400: #8ba398;
+  --color-accent-500: #708b81;
+  --color-accent-600: #485b55;
+  --color-accent-700: #384741;
+  --color-accent-800: #384741;
+  /* Status colors are deliberately independent of the brand accent: a light
+     meter must read wrong-vs-right even when the brand is green. */
+  --color-warn-400: #cf8a7f;
+  --color-warn-500: #c25a4f;
+  --color-hud: #9cc9bc;
   --font-heading: "Archivo", system-ui, sans-serif;
+  --font-mono: "Spline Sans Mono", ui-monospace, "SF Mono", monospace;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
   --space-6: 24px;
   --space-8: 32px;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --color-card: #ffffff;
+  --shadow-card: 0 1px 2px rgba(17, 24, 39, 0.05),
+    0 12px 32px -14px rgba(17, 24, 39, 0.22);
 
   min-height: 100vh;
   /* cancel app.vue's global 6rem padding-top (reserved for the site navbar,
@@ -472,45 +369,48 @@ function artString(name) {
   margin-right: auto;
 }
 .pc-nav-link {
+  background: none;
+  border: 0;
+  padding: 0;
   color: inherit;
-  text-decoration: none;
+  font: inherit;
   font-size: 14px;
   cursor: pointer;
 }
 .pc-nav-link:hover,
-.pc-nav-link[aria-current="page"] {
+.pc-nav-link[aria-current] {
   color: var(--color-accent);
 }
 
 /* — shared — */
-.pane {
+.pc-pane {
   max-width: 1040px;
   margin: 0 auto;
   padding: var(--space-6) var(--space-4) var(--space-8);
 }
-.kick {
+.pc-kick {
   font-size: 11px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--color-accent);
   font-weight: 800;
 }
-.kick-muted {
+.pc-kick-muted {
   color: var(--color-neutral-600);
 }
 .pc-kick-space {
   margin-bottom: var(--space-2);
 }
-.text-muted {
+.pc-text-muted {
   color: color-mix(in srgb, var(--color-text) 55%, transparent);
 }
-.hr {
+.pc-hr {
   height: 2px;
   border: 0;
   margin: var(--space-4) 0;
   background: var(--color-divider);
 }
-.btn {
+.pc-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -525,52 +425,65 @@ function artString(name) {
   background: transparent;
   border: 1px solid transparent;
   padding: var(--space-2) calc(var(--space-3) * 1.2);
-  border-radius: 0;
+  border-radius: var(--radius-sm);
 }
-.btn svg {
+.pc-btn svg {
   display: block;
 }
-.btn-primary {
+.pc-btn-primary {
   background: var(--color-accent);
   color: var(--color-bg);
 }
-.btn-primary:hover {
+.pc-btn-primary:hover {
   background: var(--color-accent-600);
 }
-.btn-primary:active {
+.pc-btn-primary:active {
   background: var(--color-accent-700);
 }
-.btn-secondary {
-  border-color: var(--color-divider);
+.pc-btn-secondary {
+  background: color-mix(in srgb, var(--color-text) 6%, transparent);
 }
-.btn-secondary:hover {
-  background: color-mix(in srgb, var(--color-text) 7%, transparent);
+.pc-btn-secondary:hover {
+  background: color-mix(in srgb, var(--color-text) 11%, transparent);
 }
-.btn-secondary:active {
-  background: color-mix(in srgb, var(--color-text) 14%, transparent);
+.pc-btn-secondary:active {
+  background: color-mix(in srgb, var(--color-text) 16%, transparent);
 }
 .pc-btn-big {
   font-size: 17px;
   padding: 15px 24px;
   gap: 10px;
 }
-.tag {
+.pc-btn-deal svg {
+  transition: transform 0.35s cubic-bezier(0.3, 1.4, 0.4, 1);
+}
+.pc-btn-deal:active svg {
+  transform: rotate(150deg);
+}
+.pc-tag {
   display: inline-flex;
   align-items: center;
   font-size: 11px;
   letter-spacing: 0.02em;
   padding: 3px 10px;
-  border-radius: 0;
+  border-radius: 999px;
 }
-.tag-outline {
-  border: 1px solid var(--color-accent);
-  color: var(--color-accent);
-}
-.pc-accent {
-  color: var(--color-accent);
+.pc-tag-outline {
+  background: var(--color-accent-100);
+  color: var(--color-accent-700);
+  font-weight: 600;
 }
 .pc-self-start {
   align-self: flex-start;
+}
+.pc-chip {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 12px;
+  background: var(--color-text);
+  color: var(--color-bg);
+  padding: 2px 10px;
+  border-radius: 999px;
 }
 
 /* — deck screen — */
@@ -603,30 +516,107 @@ function artString(name) {
   border-bottom: 2px solid var(--color-divider);
   margin-top: var(--space-4);
 }
+.pc-new-roll {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-size: 13px;
+  color: var(--color-neutral-600);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.pc-new-roll:hover {
+  color: var(--color-accent);
+}
 .pc-frame-label {
   margin-left: auto;
-  font-weight: 800;
+  font-family: var(--font-mono);
+  font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   font-size: 13px;
   color: var(--color-neutral-600);
+  animation: pc-tick 0.3s backwards;
 }
+@keyframes pc-tick {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.pc-weekly {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.6rem 0;
+  margin-top: 1rem;
+}
+.pc-weekly-pair b {
+  color: var(--color-text);
+}
+.pc-weekly-link {
+  margin-left: auto;
+  color: var(--color-accent);
+  cursor: pointer;
+  text-decoration: none;
+}
+
+/* — cards & the deal — */
 .pc-cards {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   gap: var(--space-4);
   margin-top: var(--space-6);
   align-items: start;
+  perspective: 1100px;
+}
+.pc-deal-in {
+  animation: pc-deal 0.5s cubic-bezier(0.2, 0.7, 0.25, 1) backwards;
+}
+.pc-deal-in--late {
+  animation-delay: 0.12s;
+}
+@keyframes pc-deal {
+  from {
+    opacity: 0;
+    transform: rotateY(70deg) translateY(10px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pc-deal-in,
+  .pc-frame-label {
+    animation: none;
+  }
+  .pc-btn-deal svg {
+    transition: none;
+  }
 }
 .pc-card {
-  border: 2px solid var(--color-divider);
-  background: var(--color-surface);
+  background: var(--color-card);
   padding: var(--space-4);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
 }
 .pc-card-subject {
   display: flex;
   flex-direction: column;
   min-height: 100%;
+  position: relative;
+}
+.pc-subject-ghost {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-3);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 88px;
+  line-height: 1;
+  color: color-mix(in srgb, var(--color-text) 8%, transparent);
+  pointer-events: none;
+  user-select: none;
 }
 .pc-subject-name {
   font-size: 44px;
@@ -635,9 +625,7 @@ function artString(name) {
   letter-spacing: -0.015em;
   margin: var(--space-3) 0 var(--space-6);
   flex: 1;
-}
-.pc-card-style {
-  border-color: var(--color-accent);
+  position: relative;
 }
 .pc-card-style-head {
   display: flex;
@@ -653,17 +641,20 @@ function artString(name) {
   margin: var(--space-2) 0 var(--space-3);
 }
 .pc-style-art {
-  border: 1px solid #d7d3d3;
   margin-bottom: var(--space-3);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
 }
 .pc-settings {
   background: var(--color-text);
   color: var(--color-bg);
-  font-weight: 800;
+  font-family: var(--font-mono);
+  font-weight: 700;
   letter-spacing: 0.06em;
-  font-size: 14px;
+  font-size: 13px;
   padding: 9px 12px;
   margin-bottom: var(--space-3);
+  border-radius: var(--radius-sm);
 }
 .pc-style-why {
   font-size: 15px;
@@ -673,184 +664,126 @@ function artString(name) {
   font-size: 15px;
   margin: var(--space-3) 0 0;
   padding-top: var(--space-3);
-  border-top: 2px solid var(--color-divider);
+  border-top: 1px solid color-mix(in srgb, var(--color-text) 14%, transparent);
 }
 .pc-card-actions {
   display: flex;
   gap: var(--space-2);
   margin-top: var(--space-4);
 }
-.pc-empty {
-  margin-top: var(--space-6);
-  border: 2px dashed var(--color-divider);
-  padding: var(--space-8) var(--space-6);
-  text-align: left;
+
+/* — face-down deck (empty state) — */
+.pc-card-back {
+  min-height: 240px;
+  border: 0;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--color-card) 0 10px,
+    color-mix(in srgb, var(--color-text) 4%, var(--color-card)) 10px 20px
+  );
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  cursor: pointer;
+  color: var(--color-neutral-600);
+  font: inherit;
+  padding: var(--space-4);
 }
-.pc-empty-title {
-  font-size: 24px;
+.pc-card-back:hover {
+  color: var(--color-accent);
+}
+.pc-card-back-mark {
+  opacity: 0.8;
+}
+.pc-card-back-label {
+  font-family: var(--font-heading);
   font-weight: 800;
-  max-width: 26ch;
+  font-size: 13px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
 }
 .pc-empty-sub {
-  margin: var(--space-2) 0 0;
+  margin: var(--space-4) 0 0;
 }
 .pc-learn-link {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
   color: var(--color-accent);
   cursor: pointer;
   font-weight: 800;
 }
 
-/* — lesson screen — */
-.pc-section-kick {
-  margin-bottom: var(--space-3);
+/* — contact sheet — */
+.pc-sheet {
+  margin-top: var(--space-8);
 }
-.pc-triangle {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 0;
-  border-top: 2px solid var(--color-divider);
-  border-left: 2px solid var(--color-divider);
-}
-.pc-tri-cell {
-  border-right: 2px solid var(--color-divider);
-  border-bottom: 2px solid var(--color-divider);
-  background: var(--color-surface);
-}
-.pc-tri-head {
+.pc-sheet-head {
   display: flex;
+  align-items: baseline;
   justify-content: space-between;
-  align-items: flex-start;
   gap: var(--space-2);
-  padding: var(--space-4);
-  cursor: pointer;
 }
-.pc-tri-name {
-  font-size: 22px;
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.015em;
-}
-.pc-tri-dial {
+.pc-sheet-count {
+  font-family: var(--font-mono);
   font-size: 12px;
   color: var(--color-neutral-600);
-  margin-top: 6px;
 }
-.pc-tri-sign {
-  font-size: 22px;
-  font-weight: 800;
-  color: var(--color-accent);
-  line-height: 1;
-}
-.pc-tri-body {
-  padding: 0 var(--space-4) var(--space-4);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  font-size: 14px;
-}
-.pc-tri-gotcha {
-  background: var(--color-accent-100);
-  color: var(--color-accent-800);
-  padding: 8px 10px;
-  font-weight: 600;
-}
-.pc-tri-oncam {
-  font-size: 12px;
-  color: var(--color-neutral-700);
-  border-top: 2px solid var(--color-divider);
-  padding-top: var(--space-2);
-  margin-top: 2px;
-}
-.pc-sim-intro {
-  max-width: 60ch;
-  font-size: 15px;
-  margin-bottom: var(--space-4);
-}
-.pc-sim {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: var(--space-6);
-  align-items: start;
-}
-.pc-sim-rows {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-.pc-sim-row-kick {
-  margin-bottom: var(--space-2);
-}
-.pc-sim-opts {
+.pc-sheet-strip {
+  list-style: none;
   display: flex;
   gap: var(--space-2);
-  flex-wrap: wrap;
+  margin: var(--space-3) 0 0;
+  padding: 18px 10px;
+  background: var(--color-text);
+  overflow-x: auto;
+  position: relative;
+  border-radius: var(--radius-md);
+  /* film sprocket holes */
+  background-image: radial-gradient(
+      circle at 50% 50%,
+      var(--color-bg) 2px,
+      transparent 2.6px
+    ),
+    radial-gradient(circle at 50% 50%, var(--color-bg) 2px, transparent 2.6px);
+  background-size: 16px 6px, 16px 6px;
+  background-position: 0 5px, 0 calc(100% - 5px);
+  background-repeat: repeat-x, repeat-x;
 }
-.pc-pill {
-  border: 2px solid var(--color-divider);
-  background: transparent;
-  color: var(--color-text);
+.pc-sheet-frame {
+  flex: 0 0 auto;
+  width: 150px;
+  background: color-mix(in srgb, var(--color-bg) 9%, transparent);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.pc-sheet-frame--live {
+  background: color-mix(in srgb, var(--color-accent-500) 24%, transparent);
+}
+.pc-sheet-num {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 11px;
+  color: var(--color-hud);
+}
+.pc-sheet-subject {
   font-family: var(--font-heading);
   font-weight: 800;
-  font-size: 14px;
-  padding: 9px 14px;
-  cursor: pointer;
-  border-radius: 0;
-}
-.pc-pill:hover {
-  background: color-mix(in srgb, var(--color-text) 7%, transparent);
-}
-.pc-pill--active,
-.pc-pill--active:hover {
-  border-color: var(--color-accent);
-  background: var(--color-accent);
-  color: var(--color-bg);
-}
-.pc-meter {
-  background: var(--color-neutral-900);
-  color: var(--color-bg);
-  padding: var(--space-4);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-.pc-meter-kick {
-  color: var(--color-neutral-500);
-}
-.pc-verdict {
-  font-size: 19px;
-  font-weight: 800;
-  letter-spacing: -0.01em;
-}
-.pc-meter-rule {
-  height: 2px;
-  background: var(--color-neutral-700);
-  margin: 2px 0;
-}
-.pc-meter-line {
-  font-size: 14px;
-  color: var(--color-neutral-400);
-}
-.pc-homework {
   font-size: 13px;
-  margin-top: var(--space-3);
+  line-height: 1.2;
+  color: var(--color-bg);
 }
-.pc-weekly {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.75rem;
-  border: 1px solid var(--color-divider);
-  background: var(--color-surface);
-  padding: 0.6rem 1rem;
-  margin-top: 1rem;
-}
-.pc-weekly-pair b {
-  color: var(--color-text);
-}
-.pc-weekly-link {
-  margin-left: auto;
-  color: var(--color-accent);
-  cursor: pointer;
-  text-decoration: none;
+.pc-sheet-style {
+  font-size: 11px;
+  color: var(--color-neutral-400);
 }
 </style>
