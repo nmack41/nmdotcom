@@ -50,6 +50,16 @@
         <div class="pc-frame-label">{{ frameLabel }}</div>
       </div>
 
+      <div class="pc-weekly">
+        <span class="kick kick-muted">This week · {{ weeklyWeek }}</span>
+        <span class="pc-weekly-pair">
+          <b>{{ weekly.subject }}</b> × <b>{{ weekly.style.name }}</b>
+        </span>
+        <NuxtLink class="pc-weekly-link" to="/blog/photography"
+          >journal it →</NuxtLink
+        >
+      </div>
+
       <div v-if="style" class="pc-cards">
         <div class="pc-card pc-card-subject">
           <div class="kick kick-muted">Subject — what to shoot</div>
@@ -203,6 +213,11 @@
 <script setup>
 definePageMeta({ layout: false });
 
+import { STYLES, SUBJECTS, weeklyDraw, currentISOWeek } from "~/utils/photoDeck.mjs";
+
+const weeklyWeek = currentISOWeek();
+const weekly = weeklyDraw(weeklyWeek);
+
 useHead({
   title: "Photo Challenge - Nick Mackowski",
   link: [
@@ -212,31 +227,6 @@ useHead({
     },
   ],
 });
-
-const STYLES = [
-  { name: "Shallow Depth of Field", cat: "Exposure", settings: "A · f/5.6 · 50mm", why: "A blurry background makes your subject pop. This is the #1 'pro look.'", how: "Mode dial to A. Zoom all the way to 50mm, set the lowest f-number it allows. Get as close to your subject as the lens will focus, and keep the background far behind them." },
-  { name: "Everything Sharp", cat: "Exposure", settings: "A · f/8 · 16mm", why: "Small apertures keep front-to-back detail crisp — the landscape standard.", how: "Mode dial to A, f/8, zoom to 16mm. Notice the shutter gets slower to compensate — that's the exposure triangle at work." },
-  { name: "Freeze It", cat: "Exposure", settings: "S · 1/1000s", why: "Fast shutter speeds stop motion dead — droplets, jumps, wagging tails.", how: "Mode dial to S, set 1/1000. Leave ISO on Auto and watch it climb — that's the tradeoff you're learning." },
-  { name: "Show the Motion", cat: "Exposure", settings: "S · 1/15s", why: "Slow shutters turn movement into streaks while still things stay sharp.", how: "Mode dial to S, 1/15. Tuck your elbows in, hold your breath, and shoot something moving past something still." },
-  { name: "Panning", cat: "Exposure", settings: "S · 1/30s", why: "Tracking a moving subject blurs the background but keeps them sharp. Speed!", how: "S mode, 1/30. Rotate your whole torso to follow a cyclist or car, fire mid-swing, and follow through like a golf swing." },
-  { name: "Silhouette", cat: "Light", settings: "EV −2 · bright sky", why: "Exposing for the bright background turns your subject into pure shape.", how: "Put your subject in front of a bright sky. Spin the exposure comp dial to −2 until they go black. Shape is everything — find a clean outline." },
-  { name: "Golden Hour", cat: "Light", settings: "A · f/5.6 · sunset −30min", why: "The hour after sunrise / before sunset gives soft, warm, flattering light.", how: "Time the shoot, not the settings. Shoot with the sun low and to the side of your subject. Try White Balance on Cloudy to warm it further." },
-  { name: "Embrace the Grain", cat: "Light", settings: "ISO 3200+ · night", why: "High ISO brightens dark scenes at the cost of noise — learn where your limit is.", how: "After dark, set ISO manually to 3200, then 6400. Compare the noise. The a6300 handles this better than you'd think." },
-  { name: "Shoot Into the Light", cat: "Light", settings: "EV +1 · backlight", why: "Backlight makes glowing rim-light around hair, leaves, and steam.", how: "Put the sun behind your subject. Dial exposure comp to +1 so their face isn't a silhouette. Watch for lens flare — sometimes keep it." },
-  { name: "Black & White", cat: "Light", settings: "Creative Style: B/W", why: "Removing color forces you to see contrast, shape, and texture.", how: "Menu → Creative Style → Black & White. Hunt hard shadows and bright edges. Midday harsh sun — usually 'bad' light — is great here." },
-  { name: "Bokeh Hunt", cat: "Light", settings: "A · f/5.6 · 50mm · night", why: "Out-of-focus points of light become soft glowing orbs.", how: "Night, 50mm, lowest f-number. Focus on something close and let distant lights (traffic, string lights) melt behind it." },
-  { name: "Rule of Thirds", cat: "Composition", settings: "Grid: on", why: "Placing subjects on the grid's intersections feels balanced, not bullseyed.", how: "Menu → Custom Settings → Grid Line → Rule of 3rds. Put your subject's eye or the horizon on a line, not dead center." },
-  { name: "Leading Lines", cat: "Composition", settings: "16mm · low angle", why: "Roads, rails, and railings pull the viewer's eye to your subject.", how: "Find a line, then position yourself so it points at the subject. Wide 16mm exaggerates lines when you get low and close." },
-  { name: "Fill the Frame", cat: "Composition", settings: "50mm · closer", why: "Cropping out everything else makes one detail hit harder.", how: "Zoom to 50mm, then take two steps closer than feels polite. No background, no context — just the thing." },
-  { name: "Negative Space", cat: "Composition", settings: "small subject · big empty", why: "Emptiness gives your subject room to breathe and adds mood.", how: "Make the subject tiny in the frame — one person against a wall, one bird in sky. Resist the urge to zoom in." },
-  { name: "Symmetry", cat: "Composition", settings: "dead center · level", why: "Breaking rule-of-thirds on purpose: perfect balance is striking.", how: "Center the subject exactly. Use the grid to level your horizon. Reflections and architecture are easy wins." },
-  { name: "Frame in a Frame", cat: "Composition", settings: "shoot through something", why: "A doorway, window, or branches around your subject adds depth.", how: "Find a natural border and shoot through it. Try focusing on the subject so the frame goes soft — hello, depth of field again." },
-  { name: "Get Low", cat: "Composition", settings: "tilt screen up", why: "Ground level makes ordinary things monumental.", how: "Flip the a6300's screen up and hold the camera at your knees or on the ground. Shoot up at your subject." },
-  { name: "Get High", cat: "Composition", settings: "tilt screen down", why: "Looking straight down flattens a scene into shapes and patterns.", how: "Tilt the screen down, raise the camera overhead, or find stairs/a window above your subject. Food and flat-lays live here." },
-  { name: "Full Manual", cat: "Exposure", settings: "M · you decide", why: "The graduation card: you set aperture, shutter, AND ISO.", how: "Mode dial to M. Watch the meter at the bottom of the screen — get it to 0, take the shot, then push it to −1 and +1 on purpose. Now you own the triangle." },
-];
-
-const SUBJECTS = ["Reflections", "Shadows", "Hands at work", "Your morning drink", "Something red", "Water", "A window", "A door", "Signs & typography", "Stairs", "Trees or leaves", "Clouds", "Your shoes", "A pet or animal", "Traffic or motion", "A corner of your home", "Your climbing gear", "Your running route", "Texture, up close", "Light itself"];
 
 const TRIANGLE = [
   { key: "aperture", name: "APERTURE", dial: "f-numbers · A on the mode dial", what: "A hole inside the lens that opens and closes, like the pupil of your eye. Wider hole = more light gets in.", gotcha: "The numbers are backwards: f/3.5 is a BIG opening, f/22 is a TINY one. Low number = lots of light.", side: "Side effect: big openings (low f) blur the background. Tiny openings (high f) keep everything sharp.", onCam: "On your a6300: mode dial to A, then spin the top dial. Your 16-50mm ranges from f/3.5 (at 16mm) to f/22-36." },
@@ -843,5 +833,24 @@ function artString(name) {
 .pc-homework {
   font-size: 13px;
   margin-top: var(--space-3);
+}
+.pc-weekly {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.75rem;
+  border: 1px solid var(--color-divider);
+  background: var(--color-surface);
+  padding: 0.6rem 1rem;
+  margin-top: 1rem;
+}
+.pc-weekly-pair b {
+  color: var(--color-text);
+}
+.pc-weekly-link {
+  margin-left: auto;
+  color: var(--color-accent);
+  cursor: pointer;
+  text-decoration: none;
 }
 </style>
