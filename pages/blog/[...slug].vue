@@ -5,8 +5,9 @@
       <template #default="{ doc }">
         <article>
           <p class="text-xs uppercase tracking-wider text-gray-400 mb-1">
-            Blog · {{ streamLabel }}
-            <template v-if="doc.type"> · {{ doc.type.replace("-", " ") }}</template>
+            Blog
+            <template v-if="streamLabel"> · {{ streamLabel }}</template>
+            <template v-if="doc.type"> · {{ doc.type.replace(/-/g, " ") }}</template>
           </p>
           <h1 class="text-3xl font-bold mb-1">{{ doc.title }}</h1>
           <p class="text-sm text-gray-400 mb-6">
@@ -54,6 +55,8 @@ const streamLabel = computed(() => {
 });
 
 function shortDate(d) {
-  return d ? new Date(d).toISOString().slice(0, 10) : "";
+  if (!d) return "";
+  const date = new Date(d);
+  return Number.isNaN(date.getTime()) ? "" : date.toISOString().slice(0, 10);
 }
 </script>

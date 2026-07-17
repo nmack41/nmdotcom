@@ -6,8 +6,7 @@
       :to="l.to"
       class="text-gray-500 hover:text-gray-900"
       :class="{
-        'font-semibold text-gray-900 underline underline-offset-4':
-          route.path === l.to,
+        'font-semibold text-gray-900 underline underline-offset-4': isActive(l.to),
       }"
     >
       {{ l.label }}
@@ -22,4 +21,10 @@ const links = [
   { to: "/blog/climbing", label: "Climbing" },
   { to: "/blog/photography", label: "Photography" },
 ];
+
+function isActive(to) {
+  return to === "/blog"
+    ? route.path === "/blog"
+    : route.path === to || route.path.startsWith(`${to}/`);
+}
 </script>
