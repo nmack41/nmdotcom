@@ -35,10 +35,12 @@ test("weeklyDraw varies across weeks", () => {
 });
 
 test("currentISOWeek formats and computes correctly", () => {
+  // Dates constructed via Date.UTC so this test is timezone-independent,
+  // matching currentISOWeek's own UTC-based reading of its input.
   // 2026-07-16 falls in ISO week 29 of 2026
-  assert.equal(currentISOWeek(new Date(2026, 6, 16)), "2026-W29");
+  assert.equal(currentISOWeek(new Date(Date.UTC(2026, 6, 16))), "2026-W29");
   // Monday of that week
-  assert.equal(currentISOWeek(new Date(2026, 6, 13)), "2026-W29");
+  assert.equal(currentISOWeek(new Date(Date.UTC(2026, 6, 13))), "2026-W29");
   // Year boundary: 2026 has 53 ISO weeks; Jan 1 2027 (a Friday) belongs to 2026-W53
-  assert.equal(currentISOWeek(new Date(2027, 0, 1)), "2026-W53");
+  assert.equal(currentISOWeek(new Date(Date.UTC(2027, 0, 1))), "2026-W53");
 });

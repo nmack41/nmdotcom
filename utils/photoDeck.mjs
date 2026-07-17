@@ -26,7 +26,7 @@ export const SUBJECTS = ["Reflections", "Shadows", "Hands at work", "Your mornin
 
 // "YYYY-Www" ISO 8601 week for a date (weeks start Monday; week 1 contains the first Thursday).
 export function currentISOWeek(date = new Date()) {
-  const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+  const d = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
   const dayNum = d.getUTCDay() || 7;
   d.setUTCDate(d.getUTCDate() + 4 - dayNum);
   const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
