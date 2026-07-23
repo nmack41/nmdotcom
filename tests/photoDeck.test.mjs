@@ -1,18 +1,32 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  STYLE_TIERS,
   STYLES,
   SUBJECTS,
+  SUBJECT_PROMPTS,
   weeklyDraw,
   currentISOWeek,
 } from "../utils/photoDeck.mjs";
 
 test("deck integrity: 20 subjects and 20 styles", () => {
   assert.equal(SUBJECTS.length, 20);
+  assert.equal(Object.keys(SUBJECT_PROMPTS).length, SUBJECTS.length);
   assert.equal(STYLES.length, 20);
+  for (const subject of SUBJECTS) {
+    assert.equal(typeof SUBJECT_PROMPTS[subject], "string");
+    assert.ok(SUBJECT_PROMPTS[subject].length > 0);
+  }
   for (const s of STYLES) {
     assert.equal(typeof s.name, "string");
     assert.equal(typeof s.settings, "string");
+    assert.ok(STYLE_TIERS.some((tier) => tier.id === s.tier));
+  }
+  for (const tier of STYLE_TIERS) {
+    assert.equal(
+      STYLES.filter((style) => style.tier === tier.id).length,
+      5
+    );
   }
 });
 

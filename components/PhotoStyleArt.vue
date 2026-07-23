@@ -244,7 +244,7 @@
     <circle cx="245" cy="60" r="13" fill="#C96F4A" />
   </svg>
 
-  <svg v-else-if="name === 'Full Manual'" v-bind="frame">
+  <svg v-else-if="name === 'Meet Manual Mode'" v-bind="frame">
     <rect width="300" height="110" fill="#1C1B1A" />
     <text x="24" y="72" font-family="Archivo, sans-serif" font-weight="800" font-size="52" fill="#E8630A">M</text>
     <line x1="80" y1="62" x2="272" y2="62" stroke="#4A463F" stroke-width="2" />

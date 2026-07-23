@@ -24,7 +24,8 @@
       <h1 class="pc-h1">Draw a shot. Go make it.</h1>
       <p class="pc-text-muted pc-lede">
         One random subject, one technique to try on it. Dealt cards leave the
-        deck — no repeats until you've shot the whole roll.
+        deck — no repeats until you've shot the whole roll. Beginner techniques
+        progress through four tiers, shuffled within each tier.
       </p>
 
       <div class="pc-drawbar">
@@ -71,6 +72,7 @@
           <div class="pc-kick pc-kick-muted">Subject — what to shoot</div>
           <div class="pc-subject-ghost" aria-hidden="true">{{ frameNum }}</div>
           <div class="pc-subject-name">{{ frame.subject }}</div>
+          <p class="pc-subject-prompt">{{ subjectPrompt }}</p>
           <button class="pc-btn pc-btn-secondary pc-self-start" @click="redoSubject">
             Redraw subject
           </button>
@@ -82,7 +84,12 @@
         >
           <div class="pc-card-style-head">
             <div class="pc-kick">Style — how to shoot</div>
-            <span class="pc-tag pc-tag-outline">{{ style.cat }}</span>
+            <div class="pc-card-style-tags">
+              <span class="pc-tag pc-tag-outline">{{ style.cat }}</span>
+              <span class="pc-tag pc-tag-tier">
+                Tier {{ style.tier }} · {{ styleTier.name }}
+              </span>
+            </div>
           </div>
           <div class="pc-style-name">{{ style.name }}</div>
           <div class="pc-style-art"><PhotoStyleArt :name="style.name" /></div>
@@ -170,7 +177,9 @@
 definePageMeta({ layout: false });
 
 import {
+  STYLE_TIERS,
   STYLES,
+  SUBJECT_PROMPTS,
   weeklyDraw,
   currentISOWeek,
   newSession,
@@ -195,7 +204,7 @@ useHead({
   ],
 });
 
-const STORAGE_KEY = "photo-challenge-roll-v1";
+const STORAGE_KEY = "photo-challenge-roll-v3";
 
 const screen = ref("deck");
 const showHow = ref(false);
@@ -210,11 +219,19 @@ const frame = computed(() => currentFrame(session));
 const style = computed(() =>
   frame.value ? STYLES.find((s) => s.name === frame.value.style) : null
 );
+const styleTier = computed(() =>
+  style.value
+    ? STYLE_TIERS.find((tier) => tier.id === style.value.tier)
+    : null
+);
+const subjectPrompt = computed(() =>
+  frame.value ? SUBJECT_PROMPTS[frame.value.subject] : ""
+);
 const frameNum = computed(() => String(frames.value.length).padStart(2, "0"));
 const frameLabel = computed(() =>
   frames.value.length > 0
     ? `Frame ${frameNum.value}`
-    : "20 subjects · 20 styles"
+    : "20 subjects · 4 beginner tiers"
 );
 
 function deal() {
@@ -473,6 +490,11 @@ onMounted(() => {
   color: var(--color-accent-700);
   font-weight: 600;
 }
+.pc-tag-tier {
+  background: var(--color-text);
+  color: var(--color-bg);
+  font-weight: 600;
+}
 .pc-self-start {
   align-self: flex-start;
 }
@@ -600,6 +622,12 @@ onMounted(() => {
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-card);
 }
+.pc-card-style-tags {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
 .pc-card-subject {
   display: flex;
   flex-direction: column;
@@ -623,7 +651,14 @@ onMounted(() => {
   font-weight: 800;
   line-height: 1.02;
   letter-spacing: -0.015em;
-  margin: var(--space-3) 0 var(--space-6);
+  margin: var(--space-3) 0;
+  position: relative;
+}
+.pc-subject-prompt {
+  color: var(--color-neutral-600);
+  font-size: 16px;
+  max-width: 40ch;
+  margin: 0 0 var(--space-6);
   flex: 1;
   position: relative;
 }

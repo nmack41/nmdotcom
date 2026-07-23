@@ -43,6 +43,23 @@ test("a full roll never repeats a subject or style", () => {
   assert.equal(new Set(s.frames.map((f) => f.style)).size, 20);
 });
 
+test("styles progress by tier and shuffle inside each tier", () => {
+  const first = newSession(seededRng(20));
+  const second = newSession(seededRng(21));
+  const tiers = first.styleOrder.map((index) => STYLES[index].tier);
+
+  assert.deepEqual(tiers, [
+    1, 1, 1, 1, 1,
+    2, 2, 2, 2, 2,
+    3, 3, 3, 3, 3,
+    4, 4, 4, 4, 4,
+  ]);
+  assert.notDeepEqual(
+    first.styleOrder.slice(0, 5),
+    second.styleOrder.slice(0, 5)
+  );
+});
+
 test("redraws replace the live frame without committing a new one", () => {
   const rng = seededRng(3);
   const s = newSession(rng);
@@ -105,4 +122,11 @@ test("deserializeSession rejects garbage", () => {
   const tampered = JSON.parse(serializeSession(s));
   tampered.styleOrder[0] = 99;
   assert.equal(deserializeSession(JSON.stringify(tampered)), null);
+
+  const outOfOrder = JSON.parse(serializeSession(s));
+  [outOfOrder.styleOrder[0], outOfOrder.styleOrder[19]] = [
+    outOfOrder.styleOrder[19],
+    outOfOrder.styleOrder[0],
+  ];
+  assert.equal(deserializeSession(JSON.stringify(outOfOrder)), null);
 });
