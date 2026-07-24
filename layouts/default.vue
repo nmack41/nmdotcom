@@ -1,7 +1,7 @@
 <template>
   <div>
     <header>
-      <div id="navbar-app" class="p-10"><NavBar /></div>
+      <div id="navbar-app"><NavBar /></div>
     </header>
     <slot />
   </div>

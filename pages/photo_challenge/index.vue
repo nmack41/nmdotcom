@@ -174,8 +174,6 @@
 </template>
 
 <script setup>
-definePageMeta({ layout: false });
-
 import {
   STYLE_TIERS,
   STYLES,
@@ -339,9 +337,6 @@ onMounted(() => {
     0 12px 32px -14px rgba(17, 24, 39, 0.22);
 
   min-height: 100vh;
-  /* cancel app.vue's global 6rem padding-top (reserved for the site navbar,
-     which this standalone page opts out of via layout: false) */
-  margin-top: -6rem;
   background: var(--color-bg);
   color: var(--color-text);
   font-family: "Archivo", system-ui, sans-serif;
