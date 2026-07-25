@@ -17,6 +17,12 @@
 
           <BlogChallengeMeta :doc="doc" />
 
+          <BlogPhotoDrawCards
+            v-if="doc.draw"
+            :subject="doc.draw.subject"
+            :style-name="doc.draw.style"
+          />
+
           <template v-if="doc.videos?.length">
             <Youtube
               v-for="v in doc.videos"

@@ -179,7 +179,7 @@ import {
   STYLES,
   SUBJECT_PROMPTS,
   weeklyDraw,
-  currentISOWeek,
+  currentChallengeWeek,
   newSession,
   drawFrame,
   redrawSubject,
@@ -189,7 +189,7 @@ import {
   deserializeSession,
 } from "~/utils/photoDeck.mjs";
 
-const weeklyWeek = currentISOWeek();
+const weeklyWeek = currentChallengeWeek();
 const weekly = weeklyDraw(weeklyWeek);
 
 useHead({

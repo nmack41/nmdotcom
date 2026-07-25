@@ -42,17 +42,17 @@
 
     <h2 class="text-lg font-semibold mb-4">Past weeks</h2>
     <div class="flex flex-col gap-3">
-      <BlogPostCard v-for="p in posts" :key="p._path" :post="p" />
+      <BlogPostCard v-for="p in pastPosts" :key="p._path" :post="p" />
     </div>
   </main>
 </template>
 
 <script setup>
-import { weeklyDraw, currentISOWeek } from "~/utils/photoDeck.mjs";
+import { weeklyDraw, currentChallengeWeek } from "~/utils/photoDeck.mjs";
 
 useHead({ title: "Photography Log" });
 
-const week = currentISOWeek();
+const week = currentChallengeWeek();
 const draw = weeklyDraw(week);
 const weekPath = `/blog/photography/week/${week}`;
 
@@ -62,5 +62,9 @@ const { data: posts } = await useAsyncData("blog-photography", () =>
 
 const weekPost = computed(
   () => posts.value?.find((p) => p.draw?.week === week) ?? null
+);
+
+const pastPosts = computed(() =>
+  posts.value?.filter((post) => !post.draw?.week || post.draw.week < week) ?? []
 );
 </script>

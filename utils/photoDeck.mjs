@@ -267,6 +267,16 @@ export function currentISOWeek(date = new Date()) {
   return `${d.getUTCFullYear()}-W${String(week).padStart(2, "0")}`;
 }
 
+// The weekly challenge launches 2026-W31 (week of July 27, 2026). Before
+// that, treat "this week" as the launch week so the site previews the first
+// draw instead of a real-world week nobody is shooting.
+export const CHALLENGE_START_WEEK = "2026-W31";
+
+export function currentChallengeWeek(date = new Date()) {
+  const week = currentISOWeek(date);
+  return week < CHALLENGE_START_WEEK ? CHALLENGE_START_WEEK : week;
+}
+
 function hashWeek(week, salt) {
   let h = salt;
   for (let i = 0; i < week.length; i++) {
