@@ -13,7 +13,11 @@
       >. Post the frames, keep the misses.
     </p>
 
-    <div class="border border-gray-200 bg-gray-50 rounded-lg px-5 py-4 mb-8">
+    <NuxtLink
+      :to="weekPath"
+      class="block border border-gray-200 bg-gray-50 rounded-lg px-5 py-4 mb-8 transition-colors hover:border-gray-400 hover:bg-white"
+      :aria-label="`Open the ${week} photography challenge`"
+    >
       <p class="text-xs uppercase tracking-wider text-gray-400 mb-2">
         This week's draw · {{ week }}
       </p>
@@ -27,16 +31,14 @@
           {{ draw.style.settings }}
         </span>
         <span class="flex-1"></span>
-        <NuxtLink
-          v-if="weekPost"
-          :to="weekPost._path"
-          class="text-sm text-green-700 font-medium hover:underline"
-        >
+        <span v-if="weekPost" class="text-sm text-green-700 font-medium">
           Write-up posted →
-        </NuxtLink>
-        <span v-else class="text-sm text-gray-400">Not shot yet</span>
+        </span>
+        <span v-else class="text-sm text-blue-600 font-medium">
+          Open challenge →
+        </span>
       </div>
-    </div>
+    </NuxtLink>
 
     <h2 class="text-lg font-semibold mb-4">Past weeks</h2>
     <div class="flex flex-col gap-3">
@@ -52,6 +54,7 @@ useHead({ title: "Photography Log" });
 
 const week = currentISOWeek();
 const draw = weeklyDraw(week);
+const weekPath = `/blog/photography/week/${week}`;
 
 const { data: posts } = await useAsyncData("blog-photography", () =>
   queryContent("blog/photography").sort({ date: -1 }).find()
