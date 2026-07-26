@@ -33,70 +33,70 @@ export const STYLES = [
 ];
 
 export const SUBJECTS = [
-  "One colorful object",
-  "Something you can move",
-  "Two objects that belong together",
-  "Light through a window",
-  "Today's weather",
-  "A repeating pattern",
-  "A reflection",
-  "One rough and one smooth thing",
-  "Something being changed",
-  "A quiet corner",
-  "A small object in a big space",
-  "Something you use every day",
-  "A hand doing something",
-  "One thing near, one thing far",
-  "Something ready to be used",
-  "Three similar objects",
-  "Warm color beside cool color",
-  "Something worn or imperfect",
-  "A long shadow",
-  "Something big beside something small",
+  "Bold Color",
+  "Motion",
+  "Natural Pair",
+  "Window Light",
+  "Today’s Weather",
+  "Repeating Pattern",
+  "Reflection",
+  "Texture Contrast",
+  "In Progress",
+  "Quiet Corner",
+  "Small in Large",
+  "Everyday Object",
+  "Hands at Work",
+  "Near and Far",
+  "Ready and Waiting",
+  "Three Alike",
+  "Warm vs Cool",
+  "Wear and Tear",
+  "Long Shadow",
+  "Big and Small",
 ];
 
 // The frame stores only the short subject name. This lookup adds enough
 // direction for a first-time photographer without complicating saved sessions.
 export const SUBJECT_PROMPTS = {
-  "One colorful object":
+  "Bold Color":
     "Choose one strongly colored object and place it against a simple background.",
-  "Something you can move":
+  "Motion":
     "Try a ball, toy, running water, pet, or person—still or moving both count.",
-  "Two objects that belong together":
+  "Natural Pair":
     "Arrange an obvious pair, such as a cup and spoon, two shoes, or keys and a lock.",
-  "Light through a window":
+  "Window Light":
     "Photograph a person, object, or patch of floor lit by a nearby window.",
-  "Today's weather":
+  "Today’s Weather":
     "Show the sky, a puddle, wet glass, bright sunlight, or leaves moving in the wind.",
-  "A repeating pattern":
+  "Repeating Pattern":
     "Find repeated tiles, windows, books, fence posts, or similar shapes.",
-  "A reflection":
+  "Reflection":
     "Look in a mirror, window, puddle, screen, or shiny household object.",
-  "One rough and one smooth thing":
+  "Texture Contrast":
     "Place two contrasting textures beside each other so both are easy to see.",
-  "Something being changed":
+  "In Progress":
     "Try food being mixed, a page being turned, a shoelace being tied, or something under repair.",
-  "A quiet corner":
+  "Quiet Corner":
     "Choose one calm, uncluttered spot at home, outside, or at work.",
-  "A small object in a big space":
+  "Small in Large":
     "Place a toy, cup, chair, or person where plenty of empty space surrounds it.",
-  "Something you use every day":
+  "Everyday Object":
     "Choose a familiar item such as your keys, mug, shoes, bag, or phone.",
-  "A hand doing something":
+  "Hands at Work":
     "Photograph a hand holding, pouring, opening, drawing, or turning a page.",
-  "One thing near, one thing far":
+  "Near and Far":
     "Line up one nearby object with a second object farther in the background.",
-  "Something ready to be used":
+  "Ready and Waiting":
     "Try shoes by a door, a mug by the coffeemaker, or a tool waiting on a table.",
-  "Three similar objects":
+  "Three Alike":
     "Arrange three pieces of fruit, books, containers, toys, or other matching items.",
-  "Warm color beside cool color":
+  "Warm vs Cool":
     "Place a red, orange, or yellow object beside a blue, green, or purple one.",
-  "Something worn or imperfect":
+  "Wear and Tear":
     "Look for a scuffed shoe, chipped paint, wrinkled fabric, or another visible flaw.",
-  "A long shadow":
+  "Long Shadow":
     "Use low sunlight or a lamp to cast an obvious shadow from a simple object.",
-  "Something big beside something small":
+  "Big and Small":
     "Place two differently sized objects together so their size difference is unmistakable.",
 };
 
@@ -289,7 +289,7 @@ function hashWeek(week, salt) {
 // Different salts so subject and style indices don't move in lockstep.
 export function weeklyDraw(week) {
   return {
-    subject: SUBJECTS[hashWeek(week, 7) % SUBJECTS.length],
-    style: STYLES[hashWeek(week, 13) % STYLES.length],
+    subject: SUBJECTS[hashWeek(week, 1) % SUBJECTS.length],
+    style: STYLES[hashWeek(week, 5) % STYLES.length],
   };
 }
