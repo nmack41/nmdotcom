@@ -2,7 +2,7 @@
   <div v-if="style">
     <div class="border border-gray-200 bg-gray-50 rounded-lg px-5 py-4 mb-6">
       <p class="text-xs uppercase tracking-wider text-gray-400 mb-2">
-        Subject — what to shoot
+        Subject · what to shoot
       </p>
       <h2 class="text-xl font-semibold mb-2">{{ subject }}</h2>
       <p v-if="subjectPrompt" class="text-gray-600">{{ subjectPrompt }}</p>
@@ -11,7 +11,7 @@
     <div class="border border-gray-200 bg-gray-50 rounded-lg px-5 py-4 mb-6">
       <div class="flex flex-wrap items-center gap-2 mb-2">
         <p class="text-xs uppercase tracking-wider text-gray-400">
-          Style — how to shoot
+          Style · how to shoot
         </p>
         <span class="flex-1"></span>
         <span

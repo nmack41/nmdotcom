@@ -7,10 +7,10 @@
     </p>
     <h1 class="text-3xl font-bold mb-2">Photography log</h1>
     <p class="text-gray-500 mb-8 max-w-2xl">
-      One challenge a week from
+      One challenge a week, pulled from
       <NuxtLink to="/photo_challenge" class="text-blue-600 hover:underline"
         >the deck</NuxtLink
-      >. Post the frames, keep the misses.
+      >. I post whatever I shot, misses included.
     </p>
 
     <NuxtLink

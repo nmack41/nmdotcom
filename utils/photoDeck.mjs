@@ -61,7 +61,7 @@ export const SUBJECT_PROMPTS = {
   "Bold Color":
     "Choose one strongly colored object and place it against a simple background.",
   "Motion":
-    "Try a ball, toy, running water, pet, or person—still or moving both count.",
+    "Try a ball, toy, running water, a pet, or a person. Still or moving, both count.",
   "Natural Pair":
     "Arrange an obvious pair, such as a cup and spoon, two shoes, or keys and a lock.",
   "Window Light":

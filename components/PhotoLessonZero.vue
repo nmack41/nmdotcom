@@ -1,9 +1,9 @@
 <template>
   <div class="pc-pane">
-    <div class="pc-kick pc-kick-space">Lesson Zero — the one idea</div>
+    <div class="pc-kick pc-kick-space">Lesson Zero · the one idea</div>
     <h1 class="pc-h1 pc-h1-learn">A photo is a recipe for light.</h1>
     <p class="pc-lede-learn">
-      Every photo needs a certain amount of light — not too much (blown-out
+      Every photo needs a certain amount of light: not too much (blown-out
       white), not too little (murky black). Your camera collects that light
       with exactly three controls, and <b>each one has a side effect</b>.
       Photography is choosing which side effects you want. That's the whole
@@ -12,7 +12,7 @@
 
     <hr class="pc-hr" />
     <div class="pc-kick pc-kick-muted pc-section-kick">
-      The three controls — tap to open
+      The three controls · tap to open
     </div>
 
     <div class="pc-triangle">
@@ -40,11 +40,11 @@
     </div>
 
     <hr class="pc-hr" />
-    <div class="pc-kick pc-kick-space">Try it — bright sunny afternoon</div>
+    <div class="pc-kick pc-kick-space">Try it · bright sunny afternoon</div>
     <p class="pc-sim-intro">
       Pick one from each row and watch the needle. Every choice shoves the
       exposure toward light or dark while buying you a look. The stops are
-      real — this is how your a6300 meters a sunny scene.
+      real. This is how your a6300 meters a sunny scene.
     </p>
 
     <div class="pc-sim">
@@ -98,9 +98,9 @@
             {{ verdict.text }}
           </div>
           <div class="pc-meter-rule"></div>
-          <div class="pc-meter-line">— {{ AP[sim.aperture].effect }}</div>
-          <div class="pc-meter-line">— {{ SH[sim.shutter].effect }}</div>
-          <div class="pc-meter-line">— {{ ISO[sim.iso].effect }}</div>
+          <div class="pc-meter-line">· {{ AP[sim.aperture].effect }}</div>
+          <div class="pc-meter-line">· {{ SH[sim.shutter].effect }}</div>
+          <div class="pc-meter-line">· {{ ISO[sim.iso].effect }}</div>
         </div>
         <p class="pc-text-muted pc-homework">
           Homework: find a good exposure with a <i>frozen</i>, <i>clean</i>,
@@ -125,7 +125,7 @@
         <path d="M5 12h14" />
         <path d="m12 5 7 7-7 7" />
       </svg>
-      <span>I'm ready — deal me in</span>
+      <span>I'm ready, deal me in</span>
     </button>
   </div>
 </template>
@@ -135,8 +135,8 @@ defineEmits(["deal"]);
 
 const TRIANGLE = [
   { key: "aperture", name: "APERTURE", dial: "f-numbers · A on the mode dial", what: "A hole inside the lens that opens and closes, like the pupil of your eye. Wider hole = more light gets in.", gotcha: "The numbers are backwards: f/3.5 is a BIG opening, f/22 is a TINY one. Low number = lots of light.", side: "Side effect: big openings (low f) blur the background. Tiny openings (high f) keep everything sharp.", onCam: "On your a6300: mode dial to A, then spin the top dial. Your 16-50mm ranges from f/3.5 (at 16mm) to f/22-36." },
-  { key: "shutter", name: "SHUTTER SPEED", dial: "fractions of a second · S on the mode dial", what: "How long the sensor is exposed to light — a blink. 1/1000s is a fast blink, 1/4s is a long stare.", gotcha: "Longer time = more light, but anything that moves during the blink becomes a streak — including your hands shaking.", side: "Side effect: fast shutters freeze motion, slow shutters blur it. Below ~1/60s handheld, shake creeps in.", onCam: "On your a6300: mode dial to S, spin the top dial. Range: 30s to 1/4000s." },
-  { key: "iso", name: "ISO", dial: "sensor sensitivity · ISO button", what: "An amplifier for the light you captured — turning up the volume on a quiet signal.", gotcha: "It doesn't add real light. It brightens what you got, and like turning up cheap speakers, it adds noise (grain).", side: "Side effect: ISO 100 is clean, ISO 6400 is visibly grainy. It's the 'fix it' knob when the other two can't.", onCam: "On your a6300: press the right side of the control wheel (marked ISO). Native range: 100-25,600." },
+  { key: "shutter", name: "SHUTTER SPEED", dial: "fractions of a second · S on the mode dial", what: "How long the sensor is exposed to light. Think of a blink: 1/1000s is a fast blink, 1/4s is a long stare.", gotcha: "Longer time = more light, but anything that moves during the blink becomes a streak, including your hands shaking.", side: "Side effect: fast shutters freeze motion, slow shutters blur it. Below ~1/60s handheld, shake creeps in.", onCam: "On your a6300: mode dial to S, spin the top dial. Range: 30s to 1/4000s." },
+  { key: "iso", name: "ISO", dial: "sensor sensitivity · ISO button", what: "An amplifier for the light you captured, like turning up the volume on a quiet signal.", gotcha: "It doesn't add real light. It brightens what you got, and like turning up cheap speakers, it adds noise (grain).", side: "Side effect: ISO 100 is clean, ISO 6400 is visibly grainy. It's the 'fix it' knob when the other two can't.", onCam: "On your a6300: press the right side of the control wheel (marked ISO). Native range: 100-25,600." },
 ];
 
 const AP = [
@@ -185,19 +185,19 @@ const needleLeft = computed(() => {
 const verdict = computed(() => {
   const s = sum.value;
   if (s >= 4)
-    return { text: "Way too bright — blown out white", tone: "var(--color-warn-500)", icon: "▲▲" };
+    return { text: "Way too bright, blown out white", tone: "var(--color-warn-500)", icon: "▲▲" };
   if (s >= 2)
     return { text: "A bit too bright", tone: "var(--color-warn-400)", icon: "▲" };
   if (s > -2)
     return { text: "Good exposure", tone: "var(--color-hud)", icon: "✓" };
   if (s > -4)
     return { text: "A bit too dark", tone: "var(--color-warn-400)", icon: "▼" };
-  return { text: "Way too dark — murky black", tone: "var(--color-warn-500)", icon: "▼▼" };
+  return { text: "Way too dark, murky black", tone: "var(--color-warn-500)", icon: "▼▼" };
 });
 </script>
 
 <style>
-/* Lesson Zero — all selectors are .pc-prefixed so this can stay unscoped and
+/* Lesson Zero: all selectors are .pc-prefixed so this can stay unscoped and
    compose with the page's shared .pc-* classes. */
 .pc-section-kick {
   margin-bottom: var(--space-3);

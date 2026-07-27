@@ -9,13 +9,13 @@
       <h1 class="text-3xl font-bold mb-1">
         {{ week }}: {{ draw.subject }} × {{ draw.style.name }}
       </h1>
-      <p class="text-sm text-gray-400 mb-6">Write-up not posted yet</p>
+      <p class="text-sm text-gray-400 mb-6">No write-up yet</p>
 
       <BlogPhotoDrawCards :subject="draw.subject" :style-name="draw.style.name" />
 
       <p class="text-sm text-gray-500">
-        This page is available as soon as the weekly draw is set. When its
-        write-up is published, this URL will open that post instead.
+        The draw for this week is already set. Once the write-up goes up,
+        this page will send you to that post instead.
       </p>
     </article>
   </main>

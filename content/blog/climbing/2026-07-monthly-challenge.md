@@ -10,7 +10,7 @@ challenge:
 ---
 
 The cave V5 has been my anti-style nemesis since March: a big opening dyno
-into a compression roof sequence. This month the goal is simple — send it.
+into a compression roof sequence. This month the goal is simple: send it.
 
 The plan: two project sessions a week, one general session, weekly check-in
 posts here with video so I can actually see what's changing.

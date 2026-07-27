@@ -262,8 +262,8 @@ export default {
         },
       ],
       school: [
-        "M.S. in Kinesiology and Applied Physiology — Rutgers University",
-        "B.S. in Exercise Science, Applied Kinesiology — Rutgers University",
+        "M.S. in Kinesiology and Applied Physiology, Rutgers University",
+        "B.S. in Exercise Science, Applied Kinesiology, Rutgers University",
       ],
     };
   },

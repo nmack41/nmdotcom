@@ -24,7 +24,7 @@
       <h1 class="pc-h1">Draw a shot. Go make it.</h1>
       <p class="pc-text-muted pc-lede">
         One random subject, one technique to try on it. Dealt cards leave the
-        deck — no repeats until you've shot the whole roll. Beginner techniques
+        deck, so nothing repeats until you've shot the whole roll. Beginner techniques
         progress through four tiers, shuffled within each tier.
       </p>
 
@@ -69,7 +69,7 @@
 
       <div v-if="frame" class="pc-cards" aria-live="polite">
         <div :key="`s${subjectSeq}`" class="pc-card pc-card-subject pc-deal-in">
-          <div class="pc-kick pc-kick-muted">Subject — what to shoot</div>
+          <div class="pc-kick pc-kick-muted">Subject · what to shoot</div>
           <div class="pc-subject-ghost" aria-hidden="true">{{ frameNum }}</div>
           <div class="pc-subject-name">{{ frame.subject }}</div>
           <p class="pc-subject-prompt">{{ subjectPrompt }}</p>
@@ -83,7 +83,7 @@
           class="pc-card pc-card-style pc-deal-in pc-deal-in--late"
         >
           <div class="pc-card-style-head">
-            <div class="pc-kick">Style — how to shoot</div>
+            <div class="pc-kick">Style · how to shoot</div>
             <div class="pc-card-style-tags">
               <span class="pc-tag pc-tag-outline">{{ style.cat }}</span>
               <span class="pc-tag pc-tag-tier">
@@ -144,13 +144,13 @@
           <button class="pc-learn-link" @click="screen = 'learn'">
             Lesson Zero</button
           >
-          — five minutes on what the three dials do.
+          for five quick minutes on what the three dials do.
         </p>
       </template>
 
       <section v-if="frames.length > 1" class="pc-sheet">
         <div class="pc-sheet-head">
-          <span class="pc-kick pc-kick-muted">Contact sheet — the roll so far</span>
+          <span class="pc-kick pc-kick-muted">Contact sheet · the roll so far</span>
           <span class="pc-sheet-count">{{ frames.length }} frames</span>
         </div>
         <ol ref="stripEl" class="pc-sheet-strip">
@@ -267,7 +267,7 @@ onMounted(() => {
       styleSeq.value += 1;
     }
   } catch {
-    /* storage unavailable — play a fresh roll */
+    /* storage unavailable, play a fresh roll */
   }
   watch(
     session,
@@ -295,10 +295,10 @@ onMounted(() => {
 
 <style>
 /* Modernist design-system tokens. Unscoped so PhotoLessonZero/PhotoStyleArt
-   share them — every selector is .pc-prefixed to keep it page-safe. */
+   share them; every selector is .pc-prefixed to keep it page-safe. */
 .pc {
   /* Neutrals track the site's Tailwind gray ramp so this page sits on the same
-     white as the rest of nickmackowski.com. Accent is a muted deep-teal — the
+     white as the rest of nickmackowski.com. Accent is a muted deep-teal, the
      tint the photography section owns, the way the climbing journal owns amber.
      The ramp holds hue 162 throughout; only lightness moves. */
   --color-bg: #f9fafb;

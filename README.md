@@ -129,6 +129,30 @@ Write-up goes here in normal Markdown.
 
 `draw.week` (format `YYYY-Www`, e.g. `2026-W30`) must match the ISO week the post is for — `/blog/photography` uses it to link that week's draw card to your write-up once it's published. `draw.subject` and `draw.style` should match what `weeklyDraw()` returned for that week; they're just for display, so a mismatch won't break anything, but keep them accurate.
 
+### Adding photos to a post
+
+Photos ship in the repo — there's no CMS or upload step. Markdown images can only reference files under `public/` (files in `assets/` need a component to import them), so put the week's shots there, one folder per week matching the post slug:
+
+```
+public/photos/2026-w30/01.jpg
+public/photos/2026-w30/02.jpg
+```
+
+Camera JPEGs are ~6000px and several MB each — resize before committing so the repo and page stay light. On macOS, the built-in `sips` caps the longest edge (no install needed):
+
+```bash
+mkdir -p public/photos/2026-w30
+for f in ~/Desktop/week30/*.JPG; do
+  sips -Z 1600 "$f" --out "public/photos/2026-w30/$(basename "$f" | tr 'A-Z' 'a-z')"
+done
+```
+
+1600px longest-edge stays crisp at blog width and lands around 300–600 KB per photo. Then reference them with plain Markdown in the post body — the post's `prose` styling renders them automatically:
+
+```markdown
+![My keys on the counter, thirds grid](/photos/2026-w30/01.jpg)
+```
+
 ### General notes
 
 - `date` drives sort order on both index pages (newest first) — always set it.

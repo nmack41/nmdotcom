@@ -18,7 +18,7 @@
 const route = useRoute();
 const links = [
   { to: "/blog", label: "All" },
-  { to: "/blog/climbing", label: "Climbing" },
+  // { to: "/blog/climbing", label: "Climbing" }, // hidden for now, still WIP
   { to: "/blog/photography", label: "Photography" },
 ];
 

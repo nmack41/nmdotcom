@@ -4,12 +4,15 @@
 
     <p class="text-xs uppercase tracking-wider text-gray-400 mb-1">Blog</p>
     <h1 class="text-3xl font-bold mb-2">Training logs, in public.</h1>
-    <p class="text-gray-500 mb-8 max-w-2xl">
+    <!-- Climbing intro restored later:
       Two ongoing experiments: getting stronger on the wall, and learning to
-      see through a lens. Progress posted weekly, honestly.
+      see through a lens. Progress posted weekly, honestly. -->
+    <p class="text-gray-500 mb-8 max-w-2xl">
+      Learning to see through a lens. Progress posted weekly, honestly.
     </p>
 
     <div class="grid gap-4 sm:grid-cols-2 mb-10">
+      <!-- Climbing hidden for now, still WIP. Restore when ready.
       <NuxtLink
         to="/blog/climbing"
         class="block border border-gray-200 rounded-lg p-5 hover:border-gray-400 transition-colors"
@@ -23,6 +26,7 @@
           weekly check-ins toward it.
         </p>
       </NuxtLink>
+      -->
 
       <NuxtLink
         to="/blog/photography"
@@ -34,7 +38,7 @@
         <h2 class="text-xl font-semibold mb-1">Photography</h2>
         <p class="text-sm text-gray-500">
           Learning the α6300 one week at a time. Each week the deck deals a
-          subject and a technique — the post shows what came back.
+          subject and a technique, and the post shows what came back.
         </p>
       </NuxtLink>
     </div>
@@ -49,7 +53,8 @@
 <script setup>
 useHead({ title: "Blog" });
 
+// Scoped to photography while climbing is hidden. Restore "blog" to include both.
 const { data: recent } = await useAsyncData("blog-recent", () =>
-  queryContent("blog").sort({ date: -1 }).limit(6).find()
+  queryContent("blog/photography").sort({ date: -1 }).limit(6).find()
 );
 </script>
