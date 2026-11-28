@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git add *)",
+      "Bash(git commit -m 'feat: add tier-based learning progression and subject prompts for photo challenges *)"
+    ]
+  }
+}

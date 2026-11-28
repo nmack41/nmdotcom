@@ -201,7 +201,7 @@ export default {
       exp: [
               {
           company: "Riverside Research",
-          location: "Wright-Patterson AFB",
+          location: "Wright-Patterson AFB, OH",
           roles: [
             {
               title: "Project Manager",
