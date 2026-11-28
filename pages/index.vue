@@ -199,6 +199,20 @@ export default {
         "Fit survivor: a multi-component health intervention for adolescent and young adult childhood cancer survivors",
       ],
       exp: [
+              {
+          company: "Riverside Research",
+          location: "Wright-Patterson AFB",
+          roles: [
+            {
+              title: "Project Manager",
+              dates: "09/2026 – Current",
+              bullets: [
+                "Support financial planning and execution tracking activities",
+                "Oversee the development and maintenance of resource requirement processes, tools, and documentation, ensuring alignment with strategic goals and effective resource allocation."
+              ],
+            }
+          ],
+        },
         {
           company: "LMI Consulting",
           location: "Remote",
@@ -206,7 +220,7 @@ export default {
             {
               title:
                 "Sr. Analyst, Human Capital Data Analyst / People Data Analyst for NASA",
-              dates: "02/2024 – Current",
+              dates: "02/2024 – 09/2026",
               bullets: [
                 "Work with Executive Services, HR groups to gather project requirements and then assist with data visualization, dashboarding, reporting, and automation",
                 "Build and maintain data pipelines across SQL, R, Python, Tableau, and Power BI (DAX / Power Query) for extraction, transformation, and visualization of multi-source datasets",
