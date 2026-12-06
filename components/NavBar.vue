@@ -9,7 +9,7 @@ GitHub: https://github.com/logos
   <header class="bg-gray-700 fixed w-full top-0 left-0 z-30">
     <nav class="flex p-4 items-center">
       <NuxtLink class="text-white text-xl mr-4" to="/">Nick Mackowski</NuxtLink>
-      <div class="socialclass ml-2 text-white">
+      <div class="socialclass ml-2 text-white hidden sm:block">
         <Social />
       </div>
       <div class="ml-auto flex">
@@ -19,6 +19,7 @@ GitHub: https://github.com/logos
           >Contact Me</NuxtLink
         > -->
         <!-- <NuxtLink class="link" to="/blog">Blog</NuxtLink> -->
+        <NuxtLink class="link" to="/training_app">Training App</NuxtLink>
         <NuxtLink class="link" to="/view_your_climbs"
           >View Your Climbs</NuxtLink
         >
@@ -33,8 +34,14 @@ GitHub: https://github.com/logos
 .link {
   color: white;
   font-size: 0.875rem;
-  margin-left: 1.5rem;
+  margin-left: 0.75rem;
   transition: all 0.3s;
+}
+
+@media (min-width: 768px) {
+  .link {
+    margin-left: 1.5rem;
+  }
 }
 
 .link:hover {
