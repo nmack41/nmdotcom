@@ -19,7 +19,8 @@ GitHub: https://github.com/logos
           >Contact Me</NuxtLink
         > -->
         <!-- <NuxtLink class="link" to="/blog">Blog</NuxtLink> -->
-        <NuxtLink class="link" to="/training_app">Training App</NuxtLink>
+         <!-- <NuxtLink class="link" to="/training_app">Training App</NuxtLink> -->
+      <NuxtLink class="link" to="/updates">Updates</NuxtLink> 
         <NuxtLink class="link" to="/view_your_climbs"
           >View Your Climbs</NuxtLink
         >

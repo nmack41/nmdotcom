@@ -37,6 +37,9 @@
       <ul class="list-disc list-inside mt-4 space-y-1 text-gray-700">
         <li v-for="(cert, index) in certs" :key="index">{{ cert }}</li>
       </ul>
+      <p class="mt-3 text-sm italic text-gray-500">
+        Some certs have lapsed due to priority shifts.
+      </p>
     </section>
 
     <section class="mb-10">
@@ -207,7 +210,7 @@ export default {
               title: "Project Manager",
               dates: "09/2026 – Current",
               bullets: [
-                "Support financial planning and execution tracking activities",
+                "Strategic support across Planning, Programming, Budgeting, and Execution",
                 "Oversee the development and maintenance of resource requirement processes, tools, and documentation, ensuring alignment with strategic goals and effective resource allocation."
               ],
             }
