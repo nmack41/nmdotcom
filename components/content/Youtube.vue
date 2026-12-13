@@ -1,6 +1,9 @@
 <template>
-  <figure v-if="id" class="my-6">
-    <div class="relative w-full aspect-video rounded-lg overflow-hidden bg-gray-900">
+  <figure v-if="id" class="my-6" :class="vertical && 'max-w-xs mx-auto'">
+    <div
+      class="relative w-full rounded-lg overflow-hidden bg-gray-900"
+      :class="vertical ? 'aspect-[9/16]' : 'aspect-video'"
+    >
       <iframe
         class="absolute inset-0 w-full h-full"
         :src="`https://www.youtube-nocookie.com/embed/${id}`"
@@ -20,5 +23,6 @@
 defineProps({
   id: { type: String, default: "" },
   caption: { type: String, default: "" },
+  vertical: { type: Boolean, default: false }, // Shorts / portrait video
 });
 </script>
